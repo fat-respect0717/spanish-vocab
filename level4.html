@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レベル4 - スペイン語単語帳</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f8f8f8;color:#333;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    header{background:#388E3C;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+    .back-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .header-info{flex:1}
+    .header-info h1{font-size:15px;font-weight:700}
+    .header-info p{font-size:11px;opacity:0.85;margin-top:1px}
+    .bookmark-btn{background:none;border:none;color:#ffc400;font-size:22px;cursor:pointer;padding:4px}
+    .tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0}
+    .tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:#999;border:none;background:none;cursor:pointer}
+    .tab.active{color:#388E3C;border-bottom:2px solid #388E3C;margin-bottom:-2px}
+    .card-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px 8px;gap:12px;perspective:1000px}
+    .card-wrapper{width:100%;max-width:400px;height:260px;position:relative}
+    .card{width:100%;height:100%;position:absolute;transform-style:preserve-3d;transition:transform 0.5s;border-radius:18px}
+    .card.flipped{transform:rotateY(180deg)}
+    .card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+    .card-front{background:#fff;border:2px solid #f0f0f0}
+    .card-back{background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;transform:rotateY(180deg)}
+    .card-num{font-size:11px;color:#bbb;margin-bottom:8px;align-self:flex-start}
+    .card-back .card-num{color:rgba(255,255,255,0.6)}
+    .card-cat{font-size:11px;color:#aaa;margin-bottom:10px}
+    .card-back .card-cat{color:rgba(255,255,255,0.7)}
+    .card-es{font-size:30px;font-weight:800;color:#388E3C;text-align:center;line-height:1.2}
+    .card-back .card-es{color:#fff;font-size:20px;margin-bottom:8px}
+    .card-pron{font-size:13px;color:#888;margin-top:6px;font-style:italic}
+    .tap-btn{margin-top:16px;background:#f5f5f5;border:2px solid #e8e8e8;border-radius:50px;padding:9px 24px;font-size:14px;color:#999;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s}
+    .tap-btn:active{background:#eee;transform:scale(0.96)}
+    .card-ja{font-size:24px;font-weight:700;text-align:center;margin-bottom:12px;line-height:1.3}
+    .card-ex{text-align:center;font-size:13px;line-height:1.6;opacity:0.95}
+    .card-ex .ex-es{font-weight:600;font-style:italic}
+    .card-ex .ex-ja{font-size:12px;opacity:0.85;margin-top:4px}
+    .audio-btn{position:absolute;top:12px;right:12px;background:#ffc400;border:none;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+    .controls{padding:12px 16px;background:#fff;border-top:1px solid #f0f0f0}
+    .rate-btns{display:flex;gap:8px;margin-bottom:10px}
+    .rate-btn{flex:1;padding:12px 8px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.1s}
+    .rate-btn:active{transform:scale(0.97)}
+    .btn-easy{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,0.35)}
+    .btn-good{background:linear-gradient(135deg,#0277BD,#0288D1);color:#fff;box-shadow:0 3px 10px rgba(2,119,189,0.35)}
+    .btn-hard{background:linear-gradient(135deg,#01579B,#0277BD);color:#fff;box-shadow:0 3px 10px rgba(1,87,155,0.35)}
+    .stats{display:flex;gap:12px;font-size:12px;color:#888;justify-content:center}
+    .stat span{font-weight:700;color:#333}
+    .done-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
+    .done-screen.show{display:flex}
+    .done-icon{font-size:60px;margin-bottom:16px}
+    .done-screen h2{font-size:22px;font-weight:800;color:#388E3C;margin-bottom:8px}
+    .done-screen p{color:#666;font-size:14px;line-height:1.6}
+    .done-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+    .done-btn{padding:12px 20px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+    .btn-home{background:#c60b1e;color:#fff}
+    .btn-restart{background:#1976D2;color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back-btn" onclick="location.href='index.html'">←</button>
+    <div class="header-info">
+      <h1>レベル 4 — ビジネス・医療・行政・スポーツ</h1>
+      <p id="headerStat">読み込み中...</p>
+    </div>
+    <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()">☆</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('word')">📖 単語</button>
+    <button class="tab" onclick="setMode('sentence')">💬 例文</button>
+  </div>
+
+  <div class="card-area" id="cardArea">
+    <div class="card-wrapper">
+      <div class="card" id="card">
+        <div class="card-front">
+          <div class="card-num" id="cardNum">#1</div>
+          <div class="card-cat" id="cardCat"></div>
+          <div class="card-es" id="frontText" onclick="speakWord(event)">Loading...</div>
+          <div class="card-pron" id="cardPron"></div>
+          <button class="tap-btn" onclick="flipCard()">👆 答えを見る</button>
+        </div>
+        <div class="card-back">
+          <div class="card-num" id="cardNumB">#1</div>
+          <div class="card-es" id="backEs"></div>
+          <div class="card-ja" id="backJa"></div>
+          <div class="card-ex" id="backEx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="done-screen" id="doneScreen">
+    <div class="done-icon">🎉</div>
+    <h2>セッション完了！</h2>
+    <p id="doneMsg">本日の学習を終えました。</p>
+    <div class="done-btns">
+      <button class="done-btn btn-restart" onclick="restartSession()">🔄 もう一度</button>
+      <button class="done-btn btn-home" onclick="location.href='index.html'">🏠 メニューへ</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="rate-btns" id="rateBtns" style="display:none">
+      <button class="rate-btn btn-hard" onclick="rateWord('hard')">😓 Hard<br><small>1日後</small></button>
+      <button class="rate-btn btn-good" onclick="rateWord('good')">👍 Good<br><small>7日後</small></button>
+      <button class="rate-btn btn-easy" onclick="rateWord('easy')">⭐ Easy<br><small>30日後</small></button>
+    </div>
+    <div class="stats">
+      <div class="stat">スキップ: <span id="statSkip">0</span></div>
+      <div class="stat">もう一度: <span id="statRetry">0</span></div>
+      <div class="stat">残り: <span id="statRemain">0</span></div>
+    </div>
+  </div>
+
+  <script>
+const LEVEL_KEY = 'spanish_level4';
+
+const vocab = [
+  // ビジネス (1-130)
+  {es:"corporación",pr:"kor·po·ra·θión",ja:"企業・法人",exEs:"La corporación es multinacional.",exJa:"その企業は多国籍です。",cat:"ビジネス"},
+  {es:"startup",pr:"stár·tap",ja:"スタートアップ",exEs:"Trabaja en una startup.",exJa:"スタートアップで働いています。",cat:"ビジネス"},
+  {es:"fusión",pr:"fu·sión",ja:"合併",exEs:"La fusión fue exitosa.",exJa:"合併は成功しました。",cat:"ビジネス"},
+  {es:"adquisición",pr:"ad·ki·si·θión",ja:"買収",exEs:"La adquisición costó millones.",exJa:"買収には何百万もかかりました。",cat:"ビジネス"},
+  {es:"capital",pr:"ka·pi·tál",ja:"資本",exEs:"Necesitan más capital.",exJa:"もっと資本が必要です。",cat:"ビジネス"},
+  {es:"acción",pr:"ak·θión",ja:"株式",exEs:"Compró acciones de la empresa.",exJa:"会社の株を買いました。",cat:"ビジネス"},
+  {es:"bolsa de valores",pr:"ból·sa de ba·ló·res",ja:"株式市場",exEs:"La bolsa subió hoy.",exJa:"今日株式市場が上昇しました。",cat:"ビジネス"},
+  {es:"dividendo",pr:"di·bi·dén·do",ja:"配当",exEs:"Los dividendos aumentaron.",exJa:"配当が増加しました。",cat:"ビジネス"},
+  {es:"beneficio",pr:"be·ne·fí·θio",ja:"利益",exEs:"Los beneficios son buenos.",exJa:"利益は良好です。",cat:"ビジネス"},
+  {es:"pérdida",pr:"pér·di·da",ja:"損失",exEs:"Tuvieron pérdidas.",exJa:"損失が出ました。",cat:"ビジネス"},
+  {es:"inversión",pr:"in·ber·sión",ja:"投資",exEs:"La inversión fue rentable.",exJa:"投資は利益になりました。",cat:"ビジネス"},
+  {es:"rentabilidad",pr:"ren·ta·bi·li·dád",ja:"収益性",exEs:"La rentabilidad es alta.",exJa:"収益性は高いです。",cat:"ビジネス"},
+  {es:"financiación",pr:"fi·nan·θia·θión",ja:"資金調達",exEs:"Buscan financiación.",exJa:"資金調達を求めています。",cat:"ビジネス"},
+  {es:"crédito",pr:"kré·di·to",ja:"信用・クレジット",exEs:"Su crédito es bueno.",exJa:"信用評価が良いです。",cat:"ビジネス"},
+  {es:"deuda",pr:"déu·da",ja:"借金・負債",exEs:"La deuda es manejable.",exJa:"負債は管理可能です。",cat:"ビジネス"},
+  {es:"liquidez",pr:"li·ki·déθ",ja:"流動性",exEs:"Tienen buena liquidez.",exJa:"流動性が良好です。",cat:"ビジネス"},
+  {es:"balance",pr:"ba·lán·θe",ja:"バランスシート",exEs:"El balance está equilibrado.",exJa:"バランスシートはバランスが取れています。",cat:"ビジネス"},
+  {es:"contabilidad",pr:"kon·ta·bi·li·dád",ja:"会計・経理",exEs:"Estudié contabilidad.",exJa:"会計を勉強しました。",cat:"ビジネス"},
+  {es:"auditoría",pr:"au·di·to·rí·a",ja:"監査",exEs:"La auditoría fue limpia.",exJa:"監査はクリアでした。",cat:"ビジネス"},
+  {es:"tributación",pr:"tri·bu·ta·θión",ja:"課税",exEs:"La tributación es compleja.",exJa:"課税は複雑です。",cat:"ビジネス"},
+  {es:"patrimonio",pr:"pa·tri·mó·nio",ja:"資産・遺産",exEs:"Su patrimonio es enorme.",exJa:"資産は巨大です。",cat:"ビジネス"},
+  {es:"activo",pr:"ak·tí·bo",ja:"資産（会計）",exEs:"Los activos son altos.",exJa:"資産が高いです。",cat:"ビジネス"},
+  {es:"pasivo",pr:"pa·sí·bo",ja:"負債（会計）",exEs:"Los pasivos deben reducirse.",exJa:"負債を減らす必要があります。",cat:"ビジネス"},
+  {es:"coste",pr:"kós·te",ja:"コスト・費用",exEs:"El coste es muy alto.",exJa:"コストがとても高いです。",cat:"ビジネス"},
+  {es:"ingreso",pr:"in·ɣré·so",ja:"収入・収益",exEs:"Los ingresos aumentaron.",exJa:"収益が増加しました。",cat:"ビジネス"},
+  {es:"facturación",pr:"fak·tu·ra·θión",ja:"売上高",exEs:"La facturación creció.",exJa:"売上が伸びました。",cat:"ビジネス"},
+  {es:"cuota de mercado",pr:"kwó·ta de mer·ká·do",ja:"市場シェア",exEs:"La cuota de mercado creció.",exJa:"市場シェアが拡大しました。",cat:"ビジネス"},
+  {es:"monopolio",pr:"mo·no·pó·lio",ja:"独占",exEs:"El monopolio es ilegal.",exJa:"独占は違法です。",cat:"ビジネス"},
+  {es:"oferta",pr:"o·fér·ta",ja:"供給・提供",exEs:"La oferta y la demanda.",exJa:"需要と供給。",cat:"ビジネス"},
+  {es:"demanda",pr:"de·mán·da",ja:"需要",exEs:"La demanda es alta.",exJa:"需要は高いです。",cat:"ビジネス"},
+  {es:"margen",pr:"már·xen",ja:"マージン・利幅",exEs:"El margen es bajo.",exJa:"マージンは低いです。",cat:"ビジネス"},
+  {es:"comisión",pr:"ko·mi·sión",ja:"手数料・コミッション",exEs:"Cobra una comisión.",exJa:"手数料を請求します。",cat:"ビジネス"},
+  {es:"distribución",pr:"dis·tri·bu·θión",ja:"流通・配布",exEs:"La distribución es eficiente.",exJa:"流通は効率的です。",cat:"ビジネス"},
+  {es:"logística",pr:"lo·xís·ti·ka",ja:"ロジスティクス",exEs:"La logística es clave.",exJa:"ロジスティクスが鍵です。",cat:"ビジネス"},
+  {es:"cadena de suministro",pr:"ka·dé·na de su·mi·nís·tro",ja:"サプライチェーン",exEs:"La cadena de suministro.",exJa:"サプライチェーン。",cat:"ビジネス"},
+  {es:"marketing",pr:"már·ke·tiŋ",ja:"マーケティング",exEs:"El marketing digital.",exJa:"デジタルマーケティング。",cat:"ビジネス"},
+  {es:"publicidad",pr:"pu·bli·θi·dád",ja:"広告",exEs:"La publicidad es cara.",exJa:"広告は高価です。",cat:"ビジネス"},
+  {es:"campaña",pr:"kam·pá·ɲa",ja:"キャンペーン",exEs:"La campaña fue exitosa.",exJa:"キャンペーンは成功しました。",cat:"ビジネス"},
+  {es:"marca",pr:"már·ka",ja:"ブランド",exEs:"La marca es reconocida.",exJa:"ブランドは認知されています。",cat:"ビジネス"},
+  {es:"imagen corporativa",pr:"i·má·xen kor·po·ra·tí·ba",ja:"企業イメージ",exEs:"La imagen corporativa.",exJa:"企業イメージ。",cat:"ビジネス"},
+  {es:"reputación",pr:"re·pu·ta·θión",ja:"評判",exEs:"Su reputación es excelente.",exJa:"評判は素晴らしいです。",cat:"ビジネス"},
+  {es:"redes sociales",pr:"ré·des so·θiá·les",ja:"ソーシャルメディア",exEs:"Las redes sociales son poderosas.",exJa:"ソーシャルメディアは強力です。",cat:"ビジネス"},
+  {es:"e-commerce",pr:"i·ko·mers",ja:"電子商取引",exEs:"El e-commerce creció mucho.",exJa:"電子商取引が大きく成長しました。",cat:"ビジネス"},
+  {es:"plataforma",pr:"pla·ta·fór·ma",ja:"プラットフォーム",exEs:"Una plataforma digital.",exJa:"デジタルプラットフォーム。",cat:"ビジネス"},
+  {es:"propiedad intelectual",pr:"pro·pie·dád",ja:"知的財産",exEs:"Proteger la propiedad intelectual.",exJa:"知的財産を守る。",cat:"ビジネス"},
+  {es:"franquicia",pr:"fran·kí·θia",ja:"フランチャイズ",exEs:"Abrió una franquicia.",exJa:"フランチャイズを開きました。",cat:"ビジネス"},
+  {es:"licencia",pr:"li·θén·θia",ja:"ライセンス",exEs:"Necesita una licencia.",exJa:"ライセンスが必要です。",cat:"ビジネス"},
+  {es:"aranceles",pr:"a·ran·θé·les",ja:"関税",exEs:"Los aranceles son altos.",exJa:"関税は高いです。",cat:"ビジネス"},
+  {es:"tratado comercial",pr:"tra·tá·do ko·mer·θiál",ja:"貿易協定",exEs:"Un tratado comercial nuevo.",exJa:"新しい貿易協定。",cat:"ビジネス"},
+  {es:"globalización",pr:"ɣlo·ba·li·θa·θión",ja:"グローバル化",exEs:"La globalización avanza.",exJa:"グローバル化が進んでいます。",cat:"ビジネス"},
+  {es:"filial",pr:"fi·liál",ja:"子会社",exEs:"La filial en Asia.",exJa:"アジアの子会社。",cat:"ビジネス"},
+  {es:"sede",pr:"sé·de",ja:"本社・拠点",exEs:"La sede está en Madrid.",exJa:"本社はマドリードにあります。",cat:"ビジネス"},
+  {es:"sucursal",pr:"su·kur·sál",ja:"支店",exEs:"La sucursal de Tokio.",exJa:"東京支店。",cat:"ビジネス"},
+  {es:"accionista",pr:"ak·θio·nís·ta",ja:"株主",exEs:"Los accionistas aprobaron.",exJa:"株主が承認しました。",cat:"ビジネス"},
+  {es:"consejo de administración",pr:"kon·sé·xo de ad·mi·nis·tra·θión",ja:"取締役会",exEs:"El consejo decidió.",exJa:"取締役会が決定しました。",cat:"ビジネス"},
+  {es:"CEO",pr:"θe·e·ó",ja:"最高経営責任者",exEs:"El CEO presentó la estrategia.",exJa:"CEOが戦略を発表しました。",cat:"ビジネス"},
+  {es:"KPI",pr:"ka·pe·í",ja:"重要業績評価指標",exEs:"Los KPIs se cumplieron.",exJa:"KPIが達成されました。",cat:"ビジネス"},
+  {es:"memoria anual",pr:"me·mó·ria a·nwál",ja:"年次報告書",exEs:"La memoria anual fue positiva.",exJa:"年次報告書は良好でした。",cat:"ビジネス"},
+  {es:"toma de decisiones",pr:"tó·ma de de·θi·sió·nes",ja:"意思決定",exEs:"La toma de decisiones es crucial.",exJa:"意思決定は重要です。",cat:"ビジネス"},
+  {es:"responsabilidad social",pr:"res·pon·sa·bi·li·dád so·θiál",ja:"社会的責任",exEs:"La responsabilidad social empresarial.",exJa:"企業の社会的責任。",cat:"ビジネス"},
+  {es:"compliance",pr:"kom·plái·ans",ja:"コンプライアンス",exEs:"El compliance es obligatorio.",exJa:"コンプライアンスは義務です。",cat:"ビジネス"},
+  {es:"sostenibilidad",pr:"sos·te·ni·bi·li·dád",ja:"持続可能性",exEs:"La sostenibilidad empresarial.",exJa:"企業の持続可能性。",cat:"ビジネス"},
+  {es:"transformación digital",pr:"trans·for·ma·θión di·xi·tál",ja:"デジタルトランスフォーメーション",exEs:"La transformación digital.",exJa:"デジタルトランスフォーメーション。",cat:"ビジネス"},
+  {es:"joint venture",pr:"yoint bén·ture",ja:"合弁事業",exEs:"Crearon un joint venture.",exJa:"合弁事業を設立しました。",cat:"ビジネス"},
+  {es:"flujo de caja",pr:"flú·xo de ká·xa",ja:"キャッシュフロー",exEs:"El flujo de caja es positivo.",exJa:"キャッシュフローはプラスです。",cat:"ビジネス"},
+  {es:"punto de equilibrio",pr:"pún·to de e·ki·lí·brio",ja:"損益分岐点",exEs:"Alcanzamos el punto de equilibrio.",exJa:"損益分岐点に達しました。",cat:"ビジネス"},
+  {es:"retorno de inversión",pr:"re·tór·no de in·ber·sión",ja:"投資収益率",exEs:"El retorno de inversión es alto.",exJa:"投資収益率が高いです。",cat:"ビジネス"},
+  // 医療 (131-260)
+  {es:"salud",pr:"sa·lúd",ja:"健康",exEs:"La salud es lo más importante.",exJa:"健康が最も重要です。",cat:"医療"},
+  {es:"enfermedad",pr:"en·fer·me·dád",ja:"病気",exEs:"La enfermedad es grave.",exJa:"病気は重篤です。",cat:"医療"},
+  {es:"síntoma",pr:"sín·to·ma",ja:"症状",exEs:"¿Cuáles son los síntomas?",exJa:"症状は何ですか？",cat:"医療"},
+  {es:"diagnóstico",pr:"diaɣ·nós·ti·ko",ja:"診断",exEs:"El diagnóstico fue difícil.",exJa:"診断は難しかったです。",cat:"医療"},
+  {es:"tratamiento",pr:"tra·ta·miém·to",ja:"治療",exEs:"El tratamiento es largo.",exJa:"治療は長いです。",cat:"医療"},
+  {es:"prevención",pr:"pre·ben·θión",ja:"予防",exEs:"La prevención es mejor que la cura.",exJa:"予防は治療よりも優れています。",cat:"医療"},
+  {es:"medicamento",pr:"me·di·ka·mén·to",ja:"薬・医薬品",exEs:"Toma el medicamento.",exJa:"薬を飲んでください。",cat:"医療"},
+  {es:"fármaco",pr:"fár·ma·ko",ja:"薬（化合物）",exEs:"El fármaco es eficaz.",exJa:"薬は効果的です。",cat:"医療"},
+  {es:"vacuna",pr:"ba·kú·na",ja:"ワクチン",exEs:"La vacuna fue efectiva.",exJa:"ワクチンは効果的でした。",cat:"医療"},
+  {es:"antibiótico",pr:"an·ti·bió·ti·ko",ja:"抗生物質",exEs:"Tomé antibióticos.",exJa:"抗生物質を服用しました。",cat:"医療"},
+  {es:"analgésico",pr:"a·nal·xé·si·ko",ja:"鎮痛剤",exEs:"Necesito un analgésico.",exJa:"鎮痛剤が必要です。",cat:"医療"},
+  {es:"antiinflamatorio",pr:"an·ti·in·fla·ma·tó·rio",ja:"抗炎症薬",exEs:"Recetaron antiinflamatorios.",exJa:"抗炎症薬が処方されました。",cat:"医療"},
+  {es:"cirugía",pr:"θi·ru·xí·a",ja:"外科手術",exEs:"La cirugía fue exitosa.",exJa:"手術は成功しました。",cat:"医療"},
+  {es:"trasplante",pr:"tras·plán·te",ja:"移植",exEs:"Un trasplante de riñón.",exJa:"腎臓移植。",cat:"医療"},
+  {es:"quimioterapia",pr:"ki·mio·te·rá·pia",ja:"化学療法",exEs:"La quimioterapia es dura.",exJa:"化学療法は辛いです。",cat:"医療"},
+  {es:"radioterapia",pr:"ra·dio·te·rá·pia",ja:"放射線療法",exEs:"La radioterapia es eficaz.",exJa:"放射線療法は効果的です。",cat:"医療"},
+  {es:"fisioterapia",pr:"fi·sio·te·rá·pia",ja:"理学療法",exEs:"Necesito fisioterapia.",exJa:"理学療法が必要です。",cat:"医療"},
+  {es:"psicoterapia",pr:"psi·ko·te·rá·pia",ja:"心理療法",exEs:"La psicoterapia ayuda.",exJa:"心理療法が助けになります。",cat:"医療"},
+  {es:"rehabilitación",pr:"re·a·bi·li·ta·θión",ja:"リハビリ",exEs:"La rehabilitación fue larga.",exJa:"リハビリは長かったです。",cat:"医療"},
+  {es:"cardiólogo",pr:"kar·dió·lo·ɣo",ja:"心臓専門医",exEs:"El cardiólogo revisó el corazón.",exJa:"心臓専門医が心臓を診ました。",cat:"医療"},
+  {es:"oncólogo",pr:"on·kó·lo·ɣo",ja:"腫瘍専門医",exEs:"El oncólogo recetó tratamiento.",exJa:"腫瘍専門医が治療を処方しました。",cat:"医療"},
+  {es:"neurólogo",pr:"neu·ró·lo·ɣo",ja:"神経専門医",exEs:"El neurólogo es experto.",exJa:"神経専門医は専門家です。",cat:"医療"},
+  {es:"psiquiatra",pr:"psi·kiá·tra",ja:"精神科医",exEs:"Visita al psiquiatra.",exJa:"精神科医を訪ねます。",cat:"医療"},
+  {es:"dentista",pr:"den·tís·ta",ja:"歯科医",exEs:"Voy al dentista.",exJa:"歯医者に行きます。",cat:"医療"},
+  {es:"pediatra",pr:"pe·diá·tra",ja:"小児科医",exEs:"El pediatra atendió al niño.",exJa:"小児科医が子どもを診ました。",cat:"医療"},
+  {es:"farmacéutico",pr:"far·ma·θéu·ti·ko",ja:"薬剤師",exEs:"El farmacéutico explicó la dosis.",exJa:"薬剤師が用量を説明しました。",cat:"医療"},
+  {es:"UCI",pr:"u·θé·i",ja:"集中治療室",exEs:"Está en la UCI.",exJa:"集中治療室にいます。",cat:"医療"},
+  {es:"quirófano",pr:"ki·ró·fa·no",ja:"手術室",exEs:"Entra al quirófano.",exJa:"手術室に入ります。",cat:"医療"},
+  {es:"historia clínica",pr:"is·tó·ria klí·ni·ka",ja:"医療記録",exEs:"Revisa la historia clínica.",exJa:"医療記録を確認してください。",cat:"医療"},
+  {es:"biopsia",pr:"bióp·sia",ja:"生検・バイオプシー",exEs:"La biopsia fue negativa.",exJa:"生検は陰性でした。",cat:"医療"},
+  {es:"resonancia magnética",pr:"re·so·nán·θia maɣ·né·ti·ka",ja:"MRI・磁気共鳴画像",exEs:"La resonancia magnética.",exJa:"磁気共鳴画像検査。",cat:"医療"},
+  {es:"tomografía",pr:"to·mo·ɣra·fí·a",ja:"CTスキャン",exEs:"La tomografía fue normal.",exJa:"CTスキャンは正常でした。",cat:"医療"},
+  {es:"ecografía",pr:"e·ko·ɣra·fí·a",ja:"超音波検査",exEs:"La ecografía del bebé.",exJa:"赤ちゃんの超音波検査。",cat:"医療"},
+  {es:"electrocardiograma",pr:"e·lek·tro·kar·dio·ɣrá·ma",ja:"心電図",exEs:"El electrocardiograma fue normal.",exJa:"心電図は正常でした。",cat:"医療"},
+  {es:"pronóstico",pr:"pro·nós·ti·ko",ja:"予後・見通し",exEs:"El pronóstico es favorable.",exJa:"予後は良好です。",cat:"医療"},
+  {es:"enfermedad crónica",pr:"en·fer·me·dád kró·ni·ka",ja:"慢性疾患",exEs:"Tiene una enfermedad crónica.",exJa:"慢性疾患があります。",cat:"医療"},
+  {es:"diabetes",pr:"dia·bé·tes",ja:"糖尿病",exEs:"Controla la diabetes.",exJa:"糖尿病をコントロールしています。",cat:"医療"},
+  {es:"hipertensión",pr:"i·per·ten·sión",ja:"高血圧",exEs:"Tiene hipertensión.",exJa:"高血圧があります。",cat:"医療"},
+  {es:"cáncer",pr:"kán·θer",ja:"癌",exEs:"El cáncer se detectó pronto.",exJa:"癌が早期に発見されました。",cat:"医療"},
+  {es:"asma",pr:"áz·ma",ja:"喘息",exEs:"Tiene asma alérgica.",exJa:"アレルギー性喘息があります。",cat:"医療"},
+  {es:"artritis",pr:"ar·trí·tis",ja:"関節炎",exEs:"La artritis le duele.",exJa:"関節炎が痛みます。",cat:"医療"},
+  {es:"infección",pr:"in·fek·θión",ja:"感染症",exEs:"Tiene una infección.",exJa:"感染症があります。",cat:"医療"},
+  {es:"inflamación",pr:"in·fla·ma·θión",ja:"炎症",exEs:"La inflamación bajó.",exJa:"炎症が引きました。",cat:"医療"},
+  {es:"sistema inmune",pr:"sis·té·ma in·mú·ne",ja:"免疫システム",exEs:"El sistema inmune lucha.",exJa:"免疫システムが戦います。",cat:"医療"},
+  {es:"anticuerpo",pr:"an·ti·kwér·po",ja:"抗体",exEs:"Los anticuerpos se detectaron.",exJa:"抗体が検出されました。",cat:"医療"},
+  {es:"virus",pr:"bí·rus",ja:"ウイルス",exEs:"El virus se propagó.",exJa:"ウイルスが広まりました。",cat:"医療"},
+  {es:"bacteria",pr:"bak·té·ria",ja:"細菌",exEs:"La bacteria causó la infección.",exJa:"細菌が感染症を引き起こしました。",cat:"医療"},
+  {es:"genética",pr:"xe·né·ti·ka",ja:"遺伝学",exEs:"La genética explica mucho.",exJa:"遺伝学が多くを説明します。",cat:"医療"},
+  {es:"ADN",pr:"a·de·é·ne",ja:"DNA",exEs:"Hicieron una prueba de ADN.",exJa:"DNA検査をしました。",cat:"医療"},
+  {es:"órgano",pr:"ór·ɣa·no",ja:"臓器",exEs:"Donó un órgano.",exJa:"臓器を提供しました。",cat:"医療"},
+  {es:"tejido",pr:"te·xí·do",ja:"組織（生物）",exEs:"El tejido está dañado.",exJa:"組織が傷ついています。",cat:"医療"},
+  {es:"hormona",pr:"or·mó·na",ja:"ホルモン",exEs:"Las hormonas regulan el cuerpo.",exJa:"ホルモンが体を調節します。",cat:"医療"},
+  {es:"vitamina",pr:"bi·ta·mí·na",ja:"ビタミン",exEs:"Las vitaminas son esenciales.",exJa:"ビタミンは不可欠です。",cat:"医療"},
+  {es:"nutrición",pr:"nu·tri·θión",ja:"栄養",exEs:"La nutrición es fundamental.",exJa:"栄養は基本的です。",cat:"医療"},
+  {es:"inmunización",pr:"in·mu·ni·θa·θión",ja:"免疫化・予防接種",exEs:"La inmunización protege.",exJa:"免疫化が守ります。",cat:"医療"},
+  {es:"epidemia",pr:"e·pi·dé·mia",ja:"流行病",exEs:"La epidemia se controló.",exJa:"流行病がコントロールされました。",cat:"医療"},
+  {es:"pandemia",pr:"pan·dé·mia",ja:"パンデミック",exEs:"La pandemia afectó a todos.",exJa:"パンデミックが全員に影響しました。",cat:"医療"},
+  {es:"cuarentena",pr:"kwa·ren·té·na",ja:"隔離・検疫",exEs:"La cuarentena duró dos semanas.",exJa:"隔離は2週間続きました。",cat:"医療"},
+  {es:"contagio",pr:"kon·tá·xio",ja:"感染・伝染",exEs:"El contagio fue rápido.",exJa:"感染は速かったです。",cat:"医療"},
+  {es:"inmunidad",pr:"in·mu·ni·dád",ja:"免疫",exEs:"La inmunidad es alta.",exJa:"免疫が高いです。",cat:"医療"},
+  {es:"síndrome",pr:"sín·dro·me",ja:"症候群",exEs:"Es un síndrome raro.",exJa:"珍しい症候群です。",cat:"医療"},
+  {es:"lesión",pr:"le·sión",ja:"負傷・病変",exEs:"La lesión tardó en sanar.",exJa:"怪我が治るのに時間がかかりました。",cat:"医療"},
+  {es:"discapacidad",pr:"dis·ka·pa·θi·dád",ja:"障害",exEs:"Tiene una discapacidad.",exJa:"障害があります。",cat:"医療"},
+  {es:"donación de sangre",pr:"do·na·θión de sán·gre",ja:"献血",exEs:"Dona sangre.",exJa:"献血してください。",cat:"医療"},
+  // 行政 (261-380)
+  {es:"gobierno",pr:"ɣo·bié·r·no",ja:"政府",exEs:"El gobierno aprobó la ley.",exJa:"政府が法律を承認しました。",cat:"行政"},
+  {es:"administración",pr:"ad·mi·nis·tra·θión",ja:"行政",exEs:"La administración pública.",exJa:"行政機関。",cat:"行政"},
+  {es:"Estado",pr:"es·tá·do",ja:"国家",exEs:"El Estado provee servicios.",exJa:"国家がサービスを提供します。",cat:"行政"},
+  {es:"república",pr:"re·pú·bli·ka",ja:"共和国",exEs:"Es una república democrática.",exJa:"民主共和国です。",cat:"行政"},
+  {es:"monarquía",pr:"mo·nar·kí·a",ja:"君主制",exEs:"España es una monarquía.",exJa:"スペインは君主制です。",cat:"行政"},
+  {es:"democracia",pr:"de·mo·krá·θia",ja:"民主主義",exEs:"La democracia es fundamental.",exJa:"民主主義は基本的です。",cat:"行政"},
+  {es:"parlamento",pr:"par·la·mén·to",ja:"議会",exEs:"El parlamento votó la ley.",exJa:"議会が法律を可決しました。",cat:"行政"},
+  {es:"congreso",pr:"kom·ɣré·so",ja:"国会",exEs:"El congreso debate.",exJa:"国会が議論しています。",cat:"行政"},
+  {es:"senado",pr:"se·ná·do",ja:"上院",exEs:"El senado aprobó la reforma.",exJa:"上院が改革を承認しました。",cat:"行政"},
+  {es:"diputado",pr:"di·pu·tá·do",ja:"議員",exEs:"El diputado habló.",exJa:"議員が演説しました。",cat:"行政"},
+  {es:"presidente",pr:"pre·si·dén·te",ja:"大統領・議長",exEs:"El presidente firmó la ley.",exJa:"大統領が法律に署名しました。",cat:"行政"},
+  {es:"primer ministro",pr:"pri·mér mi·nís·tro",ja:"首相",exEs:"El primer ministro visitó Japón.",exJa:"首相が日本を訪問しました。",cat:"行政"},
+  {es:"ministro",pr:"mi·nís·tro",ja:"大臣",exEs:"El ministro de hacienda.",exJa:"財務大臣。",cat:"行政"},
+  {es:"alcalde",pr:"al·kál·de",ja:"市長",exEs:"El alcalde inauguró el parque.",exJa:"市長が公園を開業しました。",cat:"行政"},
+  {es:"gobernador",pr:"ɣo·ber·na·dór",ja:"知事",exEs:"El gobernador de la región.",exJa:"地域の知事。",cat:"行政"},
+  {es:"juez",pr:"xwéθ",ja:"裁判官",exEs:"El juez dictó sentencia.",exJa:"裁判官が判決を下しました。",cat:"行政"},
+  {es:"fiscal",pr:"fis·kál",ja:"検察官",exEs:"El fiscal presentó cargos.",exJa:"検察官が訴状を提出しました。",cat:"行政"},
+  {es:"abogado",pr:"a·bo·ɣá·do",ja:"弁護士",exEs:"Necesito un abogado.",exJa:"弁護士が必要です。",cat:"行政"},
+  {es:"policía",pr:"po·li·θí·a",ja:"警察",exEs:"Llama a la policía.",exJa:"警察を呼んでください。",cat:"行政"},
+  {es:"ejército",pr:"e·xér·θi·to",ja:"軍隊",exEs:"El ejército protege el país.",exJa:"軍隊が国を守ります。",cat:"行政"},
+  {es:"ley",pr:"léi",ja:"法律",exEs:"Hay que respetar la ley.",exJa:"法律を守らなければなりません。",cat:"行政"},
+  {es:"constitución",pr:"kons·ti·tu·θión",ja:"憲法",exEs:"La constitución garantiza derechos.",exJa:"憲法が権利を保障します。",cat:"行政"},
+  {es:"legislación",pr:"le·xis·la·θión",ja:"法制・立法",exEs:"La legislación laboral.",exJa:"労働法制。",cat:"行政"},
+  {es:"decreto",pr:"de·kré·to",ja:"政令・法令",exEs:"Firmaron un decreto.",exJa:"政令を発布しました。",cat:"行政"},
+  {es:"reglamento",pr:"re·ɣla·mén·to",ja:"規則・規制",exEs:"El reglamento es claro.",exJa:"規則は明確です。",cat:"行政"},
+  {es:"sanción",pr:"san·θión",ja:"制裁・罰則",exEs:"Impusieron una sanción.",exJa:"制裁を科しました。",cat:"行政"},
+  {es:"multa",pr:"múl·ta",ja:"罰金",exEs:"Pagó una multa.",exJa:"罰金を支払いました。",cat:"行政"},
+  {es:"hacienda",pr:"a·θiém·da",ja:"財務省・大蔵省",exEs:"Paga impuestos a hacienda.",exJa:"財務省に税金を払います。",cat:"行政"},
+  {es:"déficit",pr:"dé·fi·θit",ja:"赤字・財政赤字",exEs:"El déficit aumentó.",exJa:"財政赤字が増加しました。",cat:"行政"},
+  {es:"superávit",pr:"su·pe·rá·bit",ja:"黒字・財政黒字",exEs:"El año terminó con superávit.",exJa:"その年は黒字で終わりました。",cat:"行政"},
+  {es:"política fiscal",pr:"po·lí·ti·ka fis·kál",ja:"財政政策",exEs:"La política fiscal expansiva.",exJa:"拡張的財政政策。",cat:"行政"},
+  {es:"banco central",pr:"bám·ko θen·trál",ja:"中央銀行",exEs:"El banco central subió tipos.",exJa:"中央銀行が金利を上げました。",cat:"行政"},
+  {es:"inflación",pr:"in·fla·θión",ja:"インフレーション",exEs:"La inflación subió al cinco por ciento.",exJa:"インフレが5%に上昇しました。",cat:"行政"},
+  {es:"PIB",pr:"pe·i·bé",ja:"GDP・国内総生産",exEs:"El PIB creció.",exJa:"GDPが成長しました。",cat:"行政"},
+  {es:"elecciones",pr:"e·lek·θió·nes",ja:"選挙",exEs:"Las elecciones son en mayo.",exJa:"選挙は5月です。",cat:"行政"},
+  {es:"votación",pr:"bo·ta·θión",ja:"投票",exEs:"La votación fue masiva.",exJa:"投票率が高かったです。",cat:"行政"},
+  {es:"partido político",pr:"par·tí·do po·lí·ti·ko",ja:"政党",exEs:"Un partido político nuevo.",exJa:"新しい政党。",cat:"行政"},
+  {es:"coalición",pr:"ko·a·li·θión",ja:"連立・連合",exEs:"Formaron una coalición.",exJa:"連立政権を形成しました。",cat:"行政"},
+  {es:"referéndum",pr:"re·fe·rén·dum",ja:"国民投票",exEs:"Se celebró un referéndum.",exJa:"国民投票が行われました。",cat:"行政"},
+  {es:"derechos humanos",pr:"de·ré·chos u·má·nos",ja:"人権",exEs:"Los derechos humanos son universales.",exJa:"人権は普遍的です。",cat:"行政"},
+  {es:"ciudadanía",pr:"θiu·da·da·ní·a",ja:"市民権",exEs:"Obtuvo la ciudadanía.",exJa:"市民権を取得しました。",cat:"行政"},
+  {es:"inmigración",pr:"in·mi·ɣra·θión",ja:"移民（受け入れ）",exEs:"La inmigración creció.",exJa:"移民が増加しました。",cat:"行政"},
+  {es:"asilo",pr:"a·sí·lo",ja:"亡命・難民申請",exEs:"Solicitó asilo político.",exJa:"政治亡命を申請しました。",cat:"行政"},
+  {es:"refugiado",pr:"re·fu·xiá·do",ja:"難民",exEs:"Los refugiados necesitan ayuda.",exJa:"難民には支援が必要です。",cat:"行政"},
+  {es:"registro civil",pr:"re·xís·tro θi·bíl",ja:"戸籍・住民登録",exEs:"Registra al bebé.",exJa:"赤ちゃんを登録してください。",cat:"行政"},
+  {es:"censo",pr:"θén·so",ja:"国勢調査",exEs:"El censo se hace cada diez años.",exJa:"国勢調査は10年ごとに行われます。",cat:"行政"},
+  {es:"urbanismo",pr:"ur·ba·nís·mo",ja:"都市計画",exEs:"El urbanismo sostenible.",exJa:"持続可能な都市計画。",cat:"行政"},
+  {es:"infraestructura",pr:"in·fra·es·truk·tú·ra",ja:"インフラ",exEs:"La infraestructura mejoró.",exJa:"インフラが改善されました。",cat:"行政"},
+  {es:"educación pública",pr:"e·du·ka·θión pú·bli·ka",ja:"公教育",exEs:"La educación pública es gratuita.",exJa:"公教育は無料です。",cat:"行政"},
+  {es:"sanidad pública",pr:"sa·ni·dád pú·bli·ka",ja:"公衆衛生・公的医療",exEs:"La sanidad pública es universal.",exJa:"公的医療は普遍的です。",cat:"行政"},
+  {es:"pensión",pr:"pen·sión",ja:"年金",exEs:"Cobra una pensión.",exJa:"年金を受け取っています。",cat:"行政"},
+  {es:"subsidio",pr:"sub·sí·dio",ja:"補助金・手当",exEs:"Recibe un subsidio.",exJa:"補助金を受け取っています。",cat:"行政"},
+  {es:"corrupción",pr:"ko·rrup·θión",ja:"汚職・腐敗",exEs:"La corrupción es un problema.",exJa:"汚職は問題です。",cat:"行政"},
+  {es:"transparencia",pr:"trans·pa·rén·θia",ja:"透明性",exEs:"La transparencia es necesaria.",exJa:"透明性が必要です。",cat:"行政"},
+  {es:"justicia",pr:"xus·tí·θia",ja:"正義・司法",exEs:"La justicia es lenta.",exJa:"司法は遅いです。",cat:"行政"},
+  {es:"libertad",pr:"li·ber·tád",ja:"自由",exEs:"La libertad de expresión.",exJa:"表現の自由。",cat:"行政"},
+  {es:"igualdad",pr:"i·ɣwal·dád",ja:"平等",exEs:"Luchar por la igualdad.",exJa:"平等のために戦う。",cat:"行政"},
+  {es:"ONU",pr:"o·é·nu",ja:"国連",exEs:"La ONU intervino.",exJa:"国連が介入しました。",cat:"行政"},
+  {es:"embajada",pr:"em·ba·xá·da",ja:"大使館",exEs:"La embajada de Japón.",exJa:"日本大使館。",cat:"行政"},
+  {es:"consulado",pr:"kon·su·lá·do",ja:"領事館",exEs:"Tramitó el visado en el consulado.",exJa:"領事館でビザを申請しました。",cat:"行政"},
+  {es:"diplomacia",pr:"di·plo·má·θia",ja:"外交",exEs:"La diplomacia resolvió el conflicto.",exJa:"外交が紛争を解決しました。",cat:"行政"},
+  {es:"relaciones exteriores",pr:"re·la·θió·nes eks·te·rió·res",ja:"外交関係",exEs:"Mejoraron las relaciones exteriores.",exJa:"外交関係が改善されました。",cat:"行政"},
+  {es:"política ambiental",pr:"po·lí·ti·ka am·bien·tál",ja:"環境政策",exEs:"La política ambiental es clave.",exJa:"環境政策が鍵です。",cat:"行政"},
+  {es:"acuerdo internacional",pr:"a·kwér·do",ja:"国際協定",exEs:"Firmaron un acuerdo internacional.",exJa:"国際協定を締結しました。",cat:"行政"},
+  {es:"soberanía",pr:"so·be·ra·ní·a",ja:"主権",exEs:"La soberanía nacional.",exJa:"国家主権。",cat:"行政"},
+  // スポーツ (381-500)
+  {es:"atletismo",pr:"a·tle·tís·mo",ja:"陸上競技",exEs:"El atletismo olímpico.",exJa:"オリンピックの陸上競技。",cat:"スポーツ"},
+  {es:"campeonato",pr:"kam·pe·o·ná·to",ja:"選手権・チャンピオンシップ",exEs:"El campeonato mundial.",exJa:"世界選手権。",cat:"スポーツ"},
+  {es:"torneo",pr:"tor·né·o",ja:"トーナメント",exEs:"Participa en el torneo.",exJa:"トーナメントに参加します。",cat:"スポーツ"},
+  {es:"liga",pr:"lí·ɣa",ja:"リーグ",exEs:"La liga española de fútbol.",exJa:"スペインサッカーリーグ。",cat:"スポーツ"},
+  {es:"olimpiadas",pr:"o·lim·piá·das",ja:"オリンピック",exEs:"Las olimpiadas de Tokio.",exJa:"東京オリンピック。",cat:"スポーツ"},
+  {es:"selección",pr:"se·lek·θión",ja:"代表チーム",exEs:"La selección española.",exJa:"スペイン代表。",cat:"スポーツ"},
+  {es:"jugador",pr:"xu·ɣa·dór",ja:"選手・プレーヤー",exEs:"El jugador más valioso.",exJa:"最優秀選手。",cat:"スポーツ"},
+  {es:"atleta",pr:"a·tlé·ta",ja:"アスリート",exEs:"Es un atleta profesional.",exJa:"プロのアスリートです。",cat:"スポーツ"},
+  {es:"entrenador",pr:"en·tre·na·dór",ja:"コーチ・監督",exEs:"El entrenador es excelente.",exJa:"コーチは優秀です。",cat:"スポーツ"},
+  {es:"árbitro",pr:"ár·bi·tro",ja:"審判",exEs:"El árbitro pitó falta.",exJa:"審判がファウルを吹きました。",cat:"スポーツ"},
+  {es:"aficionado",pr:"a·fi·θio·ná·do",ja:"ファン",exEs:"Los aficionados celebraron.",exJa:"ファンたちが祝いました。",cat:"スポーツ"},
+  {es:"estadio",pr:"es·tá·dio",ja:"スタジアム",exEs:"El estadio está lleno.",exJa:"スタジアムは満員です。",cat:"スポーツ"},
+  {es:"campo",pr:"kám·po",ja:"フィールド・コート",exEs:"El campo de fútbol.",exJa:"サッカーフィールド。",cat:"スポーツ"},
+  {es:"pista",pr:"pís·ta",ja:"トラック・コート",exEs:"La pista de atletismo.",exJa:"陸上トラック。",cat:"スポーツ"},
+  {es:"piscina",pr:"pis·θí·na",ja:"プール",exEs:"La piscina olímpica.",exJa:"オリンピックプール。",cat:"スポーツ"},
+  {es:"gimnasio",pr:"xim·ná·sio",ja:"体育館・ジム",exEs:"Entrena en el gimnasio.",exJa:"体育館でトレーニングします。",cat:"スポーツ"},
+  {es:"baloncesto",pr:"ba·lon·θés·to",ja:"バスケットボール",exEs:"El baloncesto es emocionante.",exJa:"バスケットボールは興奮します。",cat:"スポーツ"},
+  {es:"voleibol",pr:"bo·léi·bol",ja:"バレーボール",exEs:"Juegan al voleibol.",exJa:"バレーボールをします。",cat:"スポーツ"},
+  {es:"béisbol",pr:"béis·bol",ja:"野球",exEs:"El béisbol es popular.",exJa:"野球は人気です。",cat:"スポーツ"},
+  {es:"tenis",pr:"té·nis",ja:"テニス",exEs:"El tenis de Wimbledon.",exJa:"ウィンブルドンのテニス。",cat:"スポーツ"},
+  {es:"golf",pr:"golf",ja:"ゴルフ",exEs:"Juega al golf los domingos.",exJa:"日曜日にゴルフをします。",cat:"スポーツ"},
+  {es:"natación",pr:"na·ta·θión",ja:"水泳",exEs:"La natación olímpica.",exJa:"オリンピック水泳。",cat:"スポーツ"},
+  {es:"ciclismo",pr:"θi·klís·mo",ja:"自転車競技",exEs:"El Tour de Francia.",exJa:"ツール・ド・フランス。",cat:"スポーツ"},
+  {es:"boxeo",pr:"bok·sé·o",ja:"ボクシング",exEs:"El boxeo olímpico.",exJa:"オリンピックボクシング。",cat:"スポーツ"},
+  {es:"judo",pr:"xú·do",ja:"柔道",exEs:"El judo japonés es famoso.",exJa:"日本の柔道は有名です。",cat:"スポーツ"},
+  {es:"karate",pr:"ka·rá·te",ja:"空手",exEs:"El karate es un arte marcial.",exJa:"空手は武道です。",cat:"スポーツ"},
+  {es:"taekwondo",pr:"taek·wón·do",ja:"テコンドー",exEs:"El taekwondo es coreano.",exJa:"テコンドーは韓国のものです。",cat:"スポーツ"},
+  {es:"esgrima",pr:"es·ɣrí·ma",ja:"フェンシング",exEs:"La esgrima es un arte.",exJa:"フェンシングは芸術です。",cat:"スポーツ"},
+  {es:"equitación",pr:"e·ki·ta·θión",ja:"乗馬",exEs:"La equitación es elegante.",exJa:"乗馬は優雅です。",cat:"スポーツ"},
+  {es:"vela",pr:"bé·la",ja:"ヨット競技",exEs:"La vela olímpica.",exJa:"オリンピックのヨット競技。",cat:"スポーツ"},
+  {es:"remo",pr:"ré·mo",ja:"ボート競技",exEs:"El remo es duro.",exJa:"ボート競技はきついです。",cat:"スポーツ"},
+  {es:"snowboard",pr:"snów·bord",ja:"スノーボード",exEs:"El snowboard es emocionante.",exJa:"スノーボードは興奮します。",cat:"スポーツ"},
+  {es:"patinaje",pr:"pa·ti·ná·xe",ja:"スケート",exEs:"El patinaje artístico.",exJa:"フィギュアスケート。",cat:"スポーツ"},
+  {es:"halterofilia",pr:"al·te·ro·fí·lia",ja:"重量挙げ",exEs:"La halterofilia requiere fuerza.",exJa:"重量挙げには力が必要です。",cat:"スポーツ"},
+  {es:"maratón",pr:"ma·ra·tón",ja:"マラソン",exEs:"Corrió el maratón.",exJa:"マラソンを走りました。",cat:"スポーツ"},
+  {es:"sprint",pr:"sprint",ja:"短距離走・スプリント",exEs:"El sprint final.",exJa:"最後のスプリント。",cat:"スポーツ"},
+  {es:"salto de altura",pr:"sál·to de al·tú·ra",ja:"走高跳",exEs:"El salto de altura.",exJa:"走高跳。",cat:"スポーツ"},
+  {es:"lanzamiento",pr:"lan·θa·miém·to",ja:"投擲",exEs:"El lanzamiento de jabalina.",exJa:"やり投げ。",cat:"スポーツ"},
+  {es:"récord",pr:"ré·kord",ja:"記録",exEs:"Batió el récord mundial.",exJa:"世界記録を破りました。",cat:"スポーツ"},
+  {es:"cronómetro",pr:"kro·nó·me·tro",ja:"ストップウォッチ",exEs:"Para el cronómetro.",exJa:"ストップウォッチを止めてください。",cat:"スポーツ"},
+  {es:"velocidad",pr:"be·lo·θi·dád",ja:"速さ・スピード",exEs:"La velocidad máxima.",exJa:"最高速度。",cat:"スポーツ"},
+  {es:"resistencia",pr:"re·sis·tén·θia",ja:"持久力・耐久力",exEs:"Tiene mucha resistencia.",exJa:"持久力があります。",cat:"スポーツ"},
+  {es:"fuerza",pr:"fwér·θa",ja:"力・強さ",exEs:"Tiene mucha fuerza.",exJa:"とても強いです。",cat:"スポーツ"},
+  {es:"flexibilidad",pr:"flek·si·bi·li·dád",ja:"柔軟性",exEs:"La flexibilidad es importante.",exJa:"柔軟性は重要です。",cat:"スポーツ"},
+  {es:"técnica",pr:"ték·ni·ka",ja:"テクニック",exEs:"La técnica es perfecta.",exJa:"テクニックは完璧です。",cat:"スポーツ"},
+  {es:"táctica",pr:"ták·ti·ka",ja:"戦術",exEs:"La táctica fue correcta.",exJa:"戦術は正しかったです。",cat:"スポーツ"},
+  {es:"gol",pr:"gol",ja:"ゴール（得点）",exEs:"Marcó un gol.",exJa:"ゴールを決めました。",cat:"スポーツ"},
+  {es:"punto",pr:"pún·to",ja:"ポイント・得点",exEs:"Sumaron puntos.",exJa:"ポイントを積み重ねました。",cat:"スポーツ"},
+  {es:"semifinal",pr:"se·mi·fi·nál",ja:"準決勝",exEs:"Ganaron la semifinal.",exJa:"準決勝に勝ちました。",cat:"スポーツ"},
+  {es:"final",pr:"fi·nál",ja:"決勝",exEs:"Llegaron a la final.",exJa:"決勝に進出しました。",cat:"スポーツ"},
+  {es:"campeón",pr:"kam·pe·ón",ja:"チャンピオン",exEs:"Es el campeón del mundo.",exJa:"世界チャンピオンです。",cat:"スポーツ"},
+  {es:"medalla",pr:"me·dá·ʎa",ja:"メダル",exEs:"Ganó la medalla de oro.",exJa:"金メダルを獲得しました。",cat:"スポーツ"},
+  {es:"trofeo",pr:"tro·fé·o",ja:"トロフィー",exEs:"Levantó el trofeo.",exJa:"トロフィーを掲げました。",cat:"スポーツ"},
+  {es:"podio",pr:"pó·dio",ja:"表彰台",exEs:"Subió al podio.",exJa:"表彰台に上がりました。",cat:"スポーツ"},
+  {es:"victoria",pr:"bik·tó·ria",ja:"勝利",exEs:"La victoria fue merecida.",exJa:"勝利は当然のものでした。",cat:"スポーツ"},
+  {es:"derrota",pr:"de·rró·ta",ja:"敗北",exEs:"La derrota fue dolorosa.",exJa:"敗北は辛かったです。",cat:"スポーツ"},
+  {es:"empate",pr:"em·pá·te",ja:"引き分け",exEs:"El partido terminó en empate.",exJa:"試合は引き分けで終わりました。",cat:"スポーツ"},
+  {es:"penalti",pr:"pe·nál·ti",ja:"ペナルティ",exEs:"Marcó el penalti.",exJa:"ペナルティキックを決めました。",cat:"スポーツ"},
+  {es:"tarjeta roja",pr:"tar·xé·ta ró·xa",ja:"レッドカード",exEs:"Recibió una tarjeta roja.",exJa:"レッドカードをもらいました。",cat:"スポーツ"},
+  {es:"descalificación",pr:"des·ka·li·fi·ka·θión",ja:"失格",exEs:"La descalificación fue sorpresa.",exJa:"失格は驚きでした。",cat:"スポーツ"},
+  {es:"dopaje",pr:"do·pá·xe",ja:"ドーピング",exEs:"El dopaje está prohibido.",exJa:"ドーピングは禁止されています。",cat:"スポーツ"},
+  {es:"fair play",pr:"féar pléi",ja:"フェアプレー",exEs:"El fair play es esencial.",exJa:"フェアプレーは不可欠です。",cat:"スポーツ"},
+  {es:"patrocinador",pr:"pa·tro·θi·na·dór",ja:"スポンサー",exEs:"Los patrocinadores pagan.",exJa:"スポンサーが支払います。",cat:"スポーツ"},
+  {es:"fichaje",pr:"fi·chá·xe",ja:"移籍・獲得",exEs:"El fichaje costó millones.",exJa:"移籍に何百万もかかりました。",cat:"スポーツ"},
+  {es:"pretemporada",pr:"pre·tem·po·rá·da",ja:"プレシーズン",exEs:"La pretemporada empezó.",exJa:"プレシーズンが始まりました。",cat:"スポーツ"},
+  {es:"temporada",pr:"tem·po·rá·da",ja:"シーズン",exEs:"La temporada fue buena.",exJa:"シーズンは良かったです。",cat:"スポーツ"},
+  {es:"lesión deportiva",pr:"le·sión de·por·tí·ba",ja:"スポーツ障害・怪我",exEs:"La lesión lo dejó fuera.",exJa:"怪我で出場できなくなりました。",cat:"スポーツ"},
+  {es:"recuperación",pr:"re·ku·pe·ra·θión",ja:"回復・リハビリ",exEs:"La recuperación fue rápida.",exJa:"回復は速かったです。",cat:"スポーツ"},
+  {es:"entrenamiento",pr:"en·tre·na·miém·to",ja:"トレーニング・練習",exEs:"El entrenamiento es duro.",exJa:"トレーニングはきついです。",cat:"スポーツ"},
+  {es:"descenso",pr:"des·θén·so",ja:"降格",exEs:"El equipo descendió.",exJa:"チームが降格しました。",cat:"スポーツ"},
+  {es:"ascenso",pr:"as·θén·so",ja:"昇格",exEs:"El equipo ascendió.",exJa:"チームが昇格しました。",cat:"スポーツ"},
+  {es:"triatlón",pr:"tria·tlón",ja:"トライアスロン",exEs:"Participa en el triatlón.",exJa:"トライアスロンに参加します。",cat:"スポーツ"},
+  {es:"acrobacia",pr:"a·kro·bá·θia",ja:"アクロバット",exEs:"La acrobacia es impresionante.",exJa:"アクロバットは印象的です。",cat:"スポーツ"}
+];
+
+// ===== SHARED ENGINE =====
+let mode = 'word';
+let queue = [];
+let currentIndex = 0;
+let isFlipped = false;
+let skipCount = 0;
+let retryCount = 0;
+let progress = {};
+const today = new Date().toISOString().split('T')[0];
+
+function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+function loadProgress() { const raw = localStorage.getItem(LEVEL_KEY); progress = raw ? JSON.parse(raw) : {}; }
+function saveProgress() { localStorage.setItem(LEVEL_KEY, JSON.stringify(progress)); }
+
+function buildQueue() {
+  loadProgress();
+  const due = [], newWords = [];
+  vocab.forEach((w, i) => { const p = progress[i]; if (!p) newWords.push(i); else if (p.nextReview && p.nextReview <= today) due.push(i); });
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  queue = [...shuffle(due), ...shuffle(newWords)];
+}
+
+function showCard() {
+  if (queue.length === 0 || currentIndex >= queue.length) { showDone(); return; }
+  const idx = queue[currentIndex];
+  const w = vocab[idx];
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('rateBtns').style.display = 'none';
+  document.getElementById('cardNum').textContent = '#' + (idx + 1);
+  document.getElementById('cardNumB').textContent = '#' + (idx + 1);
+  document.getElementById('cardCat').textContent = w.cat;
+  document.getElementById('cardPron').textContent = '/' + w.pr + '/';
+  if (mode === 'word') {
+    document.getElementById('frontText').textContent = w.es;
+    document.getElementById('backEs').textContent = w.es;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-es">' + w.exEs + '</div><div class="ex-ja">' + w.exJa + '</div>';
+  } else {
+    document.getElementById('frontText').textContent = w.exEs;
+    document.getElementById('cardPron').textContent = '';
+    document.getElementById('backEs').textContent = w.exEs;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-ja">' + w.exJa + '</div>';
+  }
+  const p = progress[idx];
+  document.getElementById('bookmarkBtn').textContent = (p && p.bookmark) ? '★' : '☆';
+  updateStats();
+  speakWord();
+}
+
+function flipCard() { if (!isFlipped) { isFlipped = true; document.getElementById('card').classList.add('flipped'); document.getElementById('rateBtns').style.display = 'flex'; } }
+
+function rateWord(difficulty) {
+  const idx = queue[currentIndex];
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].lastReview = today;
+  const intervals = { easy: 30, good: 7, hard: 1 };
+  progress[idx].nextReview = addDays(today, intervals[difficulty]);
+  progress[idx].difficulty = difficulty;
+  if (difficulty === 'hard') retryCount++;
+  saveProgress();
+  currentIndex++;
+  showCard();
+}
+
+function updateStats() {
+  document.getElementById('statSkip').textContent = skipCount;
+  document.getElementById('statRetry').textContent = retryCount;
+  document.getElementById('statRemain').textContent = Math.max(0, queue.length - currentIndex);
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('headerStat').textContent = learned + ' / 500 語習得';
+}
+
+function speakWord(e) {
+  if(e) e.stopPropagation();
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  const w = vocab[idx];
+  const text = mode === 'word' ? w.es : w.exEs;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES';
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
+
+function toggleBookmark() {
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].bookmark = !progress[idx].bookmark;
+  document.getElementById('bookmarkBtn').textContent = progress[idx].bookmark ? '★' : '☆';
+  saveProgress();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => { t.classList.toggle('active', (m === 'word' && i === 0) || (m === 'sentence' && i === 1)); });
+  showCard();
+}
+
+function showDone() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const ds = document.getElementById('doneScreen');
+  ds.classList.add('show');
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('doneMsg').innerHTML = '今日のセッション完了！<br>習得済み: <strong>' + learned + ' / 500 語</strong>';
+}
+
+function restartSession() {
+  document.getElementById('cardArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('doneScreen').classList.remove('show');
+  skipCount = 0; retryCount = 0;
+  buildQueue();
+  currentIndex = 0;
+  showCard();
+}
+
+buildQueue();
+showCard();
+  </script>
+</body>
+</html>

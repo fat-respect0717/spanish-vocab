@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レベル3 - スペイン語単語帳</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f8f8f8;color:#333;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    header{background:#1976D2;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+    .back-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .header-info{flex:1}
+    .header-info h1{font-size:15px;font-weight:700}
+    .header-info p{font-size:11px;opacity:0.85;margin-top:1px}
+    .bookmark-btn{background:none;border:none;color:#ffc400;font-size:22px;cursor:pointer;padding:4px}
+    .tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0}
+    .tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:#999;border:none;background:none;cursor:pointer}
+    .tab.active{color:#1976D2;border-bottom:2px solid #1976D2;margin-bottom:-2px}
+    .card-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px 8px;gap:12px;perspective:1000px}
+    .card-wrapper{width:100%;max-width:400px;height:260px;position:relative}
+    .card{width:100%;height:100%;position:absolute;transform-style:preserve-3d;transition:transform 0.5s;border-radius:18px}
+    .card.flipped{transform:rotateY(180deg)}
+    .card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+    .card-front{background:#fff;border:2px solid #f0f0f0}
+    .card-back{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;transform:rotateY(180deg)}
+    .card-num{font-size:11px;color:#bbb;margin-bottom:8px;align-self:flex-start}
+    .card-back .card-num{color:rgba(255,255,255,0.6)}
+    .card-cat{font-size:11px;color:#aaa;margin-bottom:10px}
+    .card-back .card-cat{color:rgba(255,255,255,0.7)}
+    .card-es{font-size:32px;font-weight:800;color:#1976D2;text-align:center;line-height:1.2}
+    .card-back .card-es{color:#fff;font-size:22px;margin-bottom:8px}
+    .card-pron{font-size:13px;color:#888;margin-top:6px;font-style:italic}
+    .tap-btn{margin-top:16px;background:#f5f5f5;border:2px solid #e8e8e8;border-radius:50px;padding:9px 24px;font-size:14px;color:#999;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s}
+    .tap-btn:active{background:#eee;transform:scale(0.96)}
+    .card-ja{font-size:26px;font-weight:700;text-align:center;margin-bottom:12px;line-height:1.3}
+    .card-ex{text-align:center;font-size:13px;line-height:1.6;opacity:0.95}
+    .card-ex .ex-es{font-weight:600;font-style:italic}
+    .card-ex .ex-ja{font-size:12px;opacity:0.85;margin-top:4px}
+    .audio-btn{position:absolute;top:12px;right:12px;background:#ffc400;border:none;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+    .controls{padding:12px 16px;background:#fff;border-top:1px solid #f0f0f0}
+    .rate-btns{display:flex;gap:8px;margin-bottom:10px}
+    .rate-btn{flex:1;padding:12px 8px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.1s}
+    .rate-btn:active{transform:scale(0.97)}
+    .btn-easy{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,0.35)}
+    .btn-good{background:linear-gradient(135deg,#0277BD,#0288D1);color:#fff;box-shadow:0 3px 10px rgba(2,119,189,0.35)}
+    .btn-hard{background:linear-gradient(135deg,#01579B,#0277BD);color:#fff;box-shadow:0 3px 10px rgba(1,87,155,0.35)}
+    .stats{display:flex;gap:12px;font-size:12px;color:#888;justify-content:center}
+    .stat span{font-weight:700;color:#333}
+    .done-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
+    .done-screen.show{display:flex}
+    .done-icon{font-size:60px;margin-bottom:16px}
+    .done-screen h2{font-size:22px;font-weight:800;color:#1976D2;margin-bottom:8px}
+    .done-screen p{color:#666;font-size:14px;line-height:1.6}
+    .done-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+    .done-btn{padding:12px 20px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+    .btn-home{background:#c60b1e;color:#fff}
+    .btn-restart{background:#1976D2;color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back-btn" onclick="location.href='index.html'">←</button>
+    <div class="header-info">
+      <h1>レベル 3 — 仕事・感情・天気・自然・趣味</h1>
+      <p id="headerStat">読み込み中...</p>
+    </div>
+    <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()">☆</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('word')">📖 単語</button>
+    <button class="tab" onclick="setMode('sentence')">💬 例文</button>
+  </div>
+
+  <div class="card-area" id="cardArea">
+    <div class="card-wrapper">
+      <div class="card" id="card">
+        <div class="card-front">
+          <div class="card-num" id="cardNum">#1</div>
+          <div class="card-cat" id="cardCat"></div>
+          <div class="card-es" id="frontText" onclick="speakWord(event)">Loading...</div>
+          <div class="card-pron" id="cardPron"></div>
+          <button class="tap-btn" onclick="flipCard()">👆 答えを見る</button>
+        </div>
+        <div class="card-back">
+          <div class="card-num" id="cardNumB">#1</div>
+          <div class="card-es" id="backEs"></div>
+          <div class="card-ja" id="backJa"></div>
+          <div class="card-ex" id="backEx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="done-screen" id="doneScreen">
+    <div class="done-icon">🎉</div>
+    <h2>セッション完了！</h2>
+    <p id="doneMsg">本日の学習を終えました。</p>
+    <div class="done-btns">
+      <button class="done-btn btn-restart" onclick="restartSession()">🔄 もう一度</button>
+      <button class="done-btn btn-home" onclick="location.href='index.html'">🏠 メニューへ</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="rate-btns" id="rateBtns" style="display:none">
+      <button class="rate-btn btn-hard" onclick="rateWord('hard')">😓 Hard<br><small>1日後</small></button>
+      <button class="rate-btn btn-good" onclick="rateWord('good')">👍 Good<br><small>7日後</small></button>
+      <button class="rate-btn btn-easy" onclick="rateWord('easy')">⭐ Easy<br><small>30日後</small></button>
+    </div>
+    <div class="stats">
+      <div class="stat">スキップ: <span id="statSkip">0</span></div>
+      <div class="stat">もう一度: <span id="statRetry">0</span></div>
+      <div class="stat">残り: <span id="statRemain">0</span></div>
+    </div>
+  </div>
+
+  <script>
+const LEVEL_KEY = 'spanish_level3';
+
+const vocab = [
+  // 仕事 (1-130)
+  {es:"trabajo",pr:"tra·bá·xo",ja:"仕事・労働",exEs:"Me gusta mi trabajo.",exJa:"仕事が好きです。",cat:"仕事"},
+  {es:"empleo",pr:"em·plé·o",ja:"雇用・職",exEs:"Busco empleo.",exJa:"仕事を探しています。",cat:"仕事"},
+  {es:"profesión",pr:"pro·fe·sión",ja:"職業",exEs:"¿Cuál es tu profesión?",exJa:"職業は何ですか？",cat:"仕事"},
+  {es:"carrera",pr:"ka·rré·ra",ja:"キャリア・career",exEs:"Tiene una buena carrera.",exJa:"良いキャリアを持っています。",cat:"仕事"},
+  {es:"empresa",pr:"em·pré·sa",ja:"会社・企業",exEs:"Trabajo en una empresa multinacional.",exJa:"多国籍企業で働いています。",cat:"仕事"},
+  {es:"compañía",pr:"kom·pa·ɲí·a",ja:"会社・仲間",exEs:"La compañía tiene éxito.",exJa:"会社は成功しています。",cat:"仕事"},
+  {es:"oficina",pr:"o·fi·θí·na",ja:"オフィス・事務所",exEs:"Trabajo en la oficina.",exJa:"オフィスで働いています。",cat:"仕事"},
+  {es:"reunión",pr:"re·u·nión",ja:"会議・ミーティング",exEs:"Tengo una reunión a las diez.",exJa:"10時に会議があります。",cat:"仕事"},
+  {es:"proyecto",pr:"pro·yék·to",ja:"プロジェクト",exEs:"El proyecto es interesante.",exJa:"プロジェクトは面白いです。",cat:"仕事"},
+  {es:"tarea",pr:"ta·ré·a",ja:"タスク・課題",exEs:"Tengo muchas tareas.",exJa:"タスクがたくさんあります。",cat:"仕事"},
+  {es:"objetivo",pr:"ob·xe·tí·bo",ja:"目標・目的",exEs:"El objetivo es claro.",exJa:"目標は明確です。",cat:"仕事"},
+  {es:"estrategia",pr:"es·tra·té·xia",ja:"戦略",exEs:"La estrategia funciona.",exJa:"戦略は機能しています。",cat:"仕事"},
+  {es:"presupuesto",pr:"pre·su·pwés·to",ja:"予算",exEs:"El presupuesto es limitado.",exJa:"予算は限られています。",cat:"仕事"},
+  {es:"empleado",pr:"em·ple·á·do",ja:"従業員",exEs:"Los empleados están contentos.",exJa:"従業員たちは満足しています。",cat:"仕事"},
+  {es:"jefe",pr:"xé·fe",ja:"上司・ボス",exEs:"Mi jefe es muy exigente.",exJa:"上司はとても要求が高いです。",cat:"仕事"},
+  {es:"director",pr:"di·rek·tór",ja:"ディレクター・部長",exEs:"El director tomó la decisión.",exJa:"部長が決定を下しました。",cat:"仕事"},
+  {es:"gerente",pr:"xe·rém·te",ja:"マネージャー・経営者",exEs:"La gerente es muy capaz.",exJa:"マネージャーはとても有能です。",cat:"仕事"},
+  {es:"colega",pr:"ko·lé·ɣa",ja:"同僚",exEs:"Mis colegas son amables.",exJa:"同僚たちは親切です。",cat:"仕事"},
+  {es:"equipo",pr:"e·kí·po",ja:"チーム",exEs:"El equipo trabaja bien.",exJa:"チームはうまく機能しています。",cat:"仕事"},
+  {es:"sueldo",pr:"swél·do",ja:"給料",exEs:"El sueldo es bueno.",exJa:"給料はいいです。",cat:"仕事"},
+  {es:"salario",pr:"sa·lá·rio",ja:"サラリー・月給",exEs:"Quiero un mejor salario.",exJa:"より良い給料を求めています。",cat:"仕事"},
+  {es:"nómina",pr:"nó·mi·na",ja:"給与明細",exEs:"Revisa la nómina.",exJa:"給与明細を確認してください。",cat:"仕事"},
+  {es:"vacaciones",pr:"ba·ka·θió·nes",ja:"休暇",exEs:"Tengo dos semanas de vacaciones.",exJa:"2週間の休暇があります。",cat:"仕事"},
+  {es:"horario",pr:"o·rá·rio",ja:"スケジュール・時間割",exEs:"Mi horario es flexible.",exJa:"スケジュールは柔軟です。",cat:"仕事"},
+  {es:"jornada",pr:"xor·ná·da",ja:"勤務日・1日の仕事",exEs:"La jornada es de ocho horas.",exJa:"勤務時間は8時間です。",cat:"仕事"},
+  {es:"horas extras",pr:"ó·ras ék·stras",ja:"残業",exEs:"Trabajo horas extras.",exJa:"残業をしています。",cat:"仕事"},
+  {es:"deadline",pr:"déd·lain",ja:"締め切り",exEs:"El deadline es mañana.",exJa:"締め切りは明日です。",cat:"仕事"},
+  {es:"entrevista",pr:"en·tre·bís·ta",ja:"面接・インタビュー",exEs:"Tengo una entrevista de trabajo.",exJa:"就職面接があります。",cat:"仕事"},
+  {es:"currículum",pr:"ku·rrí·ku·lum",ja:"履歴書",exEs:"Manda el currículum.",exJa:"履歴書を送ってください。",cat:"仕事"},
+  {es:"contrato",pr:"kon·trá·to",ja:"契約",exEs:"Firmé el contrato.",exJa:"契約にサインしました。",cat:"仕事"},
+  {es:"ascenso",pr:"as·θén·so",ja:"昇進",exEs:"Recibió un ascenso.",exJa:"昇進しました。",cat:"仕事"},
+  {es:"despido",pr:"des·pí·do",ja:"解雇",exEs:"El despido fue injusto.",exJa:"解雇は不当でした。",cat:"仕事"},
+  {es:"jubilación",pr:"xu·bi·la·θión",ja:"退職・定年",exEs:"Se acerca la jubilación.",exJa:"退職が近づいています。",cat:"仕事"},
+  {es:"desempleo",pr:"des·em·plé·o",ja:"失業",exEs:"El desempleo es un problema.",exJa:"失業は問題です。",cat:"仕事"},
+  {es:"rendimiento",pr:"ren·di·miém·to",ja:"パフォーマンス・業績",exEs:"El rendimiento mejoró.",exJa:"パフォーマンスが向上しました。",cat:"仕事"},
+  {es:"evaluación",pr:"e·ba·lwa·θión",ja:"評価",exEs:"La evaluación fue positiva.",exJa:"評価は良好でした。",cat:"仕事"},
+  {es:"eficiencia",pr:"e·fi·θién·θia",ja:"効率",exEs:"La eficiencia aumentó.",exJa:"効率が上がりました。",cat:"仕事"},
+  {es:"productividad",pr:"pro·duk·ti·bi·dád",ja:"生産性",exEs:"La productividad es alta.",exJa:"生産性は高いです。",cat:"仕事"},
+  {es:"habilidad",pr:"a·bi·li·dád",ja:"スキル・能力",exEs:"Tiene muchas habilidades.",exJa:"多くのスキルを持っています。",cat:"仕事"},
+  {es:"experiencia",pr:"eks·pe·riém·θia",ja:"経験",exEs:"Tiene diez años de experiencia.",exJa:"10年の経験があります。",cat:"仕事"},
+  {es:"formación",pr:"for·ma·θión",ja:"研修・教育",exEs:"La formación es importante.",exJa:"研修は重要です。",cat:"仕事"},
+  {es:"responsabilidad",pr:"res·pon·sa·bi·li·dád",ja:"責任",exEs:"Es una gran responsabilidad.",exJa:"大きな責任があります。",cat:"仕事"},
+  {es:"cliente",pr:"kliém·te",ja:"顧客・クライアント",exEs:"El cliente siempre tiene razón.",exJa:"お客様は常に正しい。",cat:"仕事"},
+  {es:"proveedor",pr:"pro·be·e·dór",ja:"サプライヤー",exEs:"El proveedor llegó tarde.",exJa:"サプライヤーが遅れました。",cat:"仕事"},
+  {es:"mercado",pr:"mer·ká·do",ja:"市場・マーケット",exEs:"El mercado está creciendo.",exJa:"市場が成長しています。",cat:"仕事"},
+  {es:"sector",pr:"sek·tór",ja:"セクター・業界",exEs:"El sector tecnológico.",exJa:"テクノロジーセクター。",cat:"仕事"},
+  {es:"reunirse",pr:"re·u·nír·se",ja:"集まる・会議する",exEs:"Nos reunimos a las nueve.",exJa:"9時に集まります。",cat:"仕事"},
+  {es:"negociar",pr:"ne·ɣo·θiár",ja:"交渉する",exEs:"Negociamos el precio.",exJa:"価格を交渉します。",cat:"仕事"},
+  {es:"presentar",pr:"pre·sen·tár",ja:"プレゼンする",exEs:"Presenta el proyecto.",exJa:"プロジェクトを発表します。",cat:"仕事"},
+  {es:"informe",pr:"in·fór·me",ja:"レポート・報告書",exEs:"Escribe el informe.",exJa:"レポートを書いてください。",cat:"仕事"},
+  {es:"socio",pr:"só·θio",ja:"パートナー・組合員",exEs:"Tenemos un nuevo socio.",exJa:"新しいパートナーができました。",cat:"仕事"},
+  {es:"networking",pr:"nét·wor·kiŋ",ja:"ネットワーキング",exEs:"El networking es importante.",exJa:"人脈作りは重要です。",cat:"仕事"},
+  {es:"innovación",pr:"i·no·ba·θión",ja:"イノベーション",exEs:"La innovación es clave.",exJa:"イノベーションが鍵です。",cat:"仕事"},
+  {es:"tecnología",pr:"tek·no·lo·xí·a",ja:"テクノロジー",exEs:"La tecnología avanza.",exJa:"テクノロジーが進歩しています。",cat:"仕事"},
+  {es:"patente",pr:"pa·tén·te",ja:"特許",exEs:"Registraron la patente.",exJa:"特許を登録しました。",cat:"仕事"},
+  {es:"proceso",pr:"pro·θé·so",ja:"プロセス",exEs:"El proceso es eficiente.",exJa:"プロセスは効率的です。",cat:"仕事"},
+  {es:"protocolo",pr:"pro·tó·ko·lo",ja:"プロトコル・手順",exEs:"Sigue el protocolo.",exJa:"プロトコルに従ってください。",cat:"仕事"},
+  {es:"acuerdo",pr:"a·kwér·do",ja:"合意・協定",exEs:"Llegamos a un acuerdo.",exJa:"合意に至りました。",cat:"仕事"},
+  {es:"competencia",pr:"kom·pe·tén·θia",ja:"競争・能力",exEs:"La competencia es fuerte.",exJa:"競争は激しいです。",cat:"仕事"},
+  {es:"licitación",pr:"li·θi·ta·θión",ja:"入札",exEs:"Participamos en la licitación.",exJa:"入札に参加しました。",cat:"仕事"},
+  {es:"sindicato",pr:"sin·di·ká·to",ja:"労働組合",exEs:"El sindicato negoció mejor.",exJa:"労働組合がうまく交渉しました。",cat:"仕事"},
+  {es:"huelga",pr:"wél·ɣa",ja:"ストライキ",exEs:"Los trabajadores van a la huelga.",exJa:"労働者たちがストライキをします。",cat:"仕事"},
+  {es:"exportar",pr:"eks·por·tár",ja:"輸出する",exEs:"Exportamos productos.",exJa:"製品を輸出します。",cat:"仕事"},
+  {es:"importar",pr:"im·por·tár",ja:"輸入する",exEs:"Importamos materias primas.",exJa:"原材料を輸入します。",cat:"仕事"},
+  {es:"presencia",pr:"pre·sén·θia",ja:"存在感・プレゼンス",exEs:"Tiene mucha presencia.",exJa:"強い存在感があります。",cat:"仕事"},
+  {es:"liderazgo",pr:"li·de·ráθ·ɣo",ja:"リーダーシップ",exEs:"El liderazgo es esencial.",exJa:"リーダーシップは不可欠です。",cat:"仕事"},
+  {es:"digitalización",pr:"di·xi·ta·li·θa·θión",ja:"デジタル化",exEs:"La digitalización avanza.",exJa:"デジタル化が進んでいます。",cat:"仕事"},
+  {es:"teletrabajo",pr:"te·le·tra·bá·xo",ja:"テレワーク",exEs:"Hago teletrabajo dos días.",exJa:"週2日テレワークをします。",cat:"仕事"},
+  // 感情 (131-250)
+  {es:"alegre",pr:"a·lé·ɣre",ja:"嬉しい・明るい",exEs:"Estoy muy alegre hoy.",exJa:"今日はとても嬉しいです。",cat:"感情"},
+  {es:"feliz",pr:"fe·líθ",ja:"幸せな",exEs:"Me siento muy feliz.",exJa:"とても幸せに感じています。",cat:"感情"},
+  {es:"contento",pr:"kon·tém·to",ja:"満足している",exEs:"Estoy contento con mi trabajo.",exJa:"仕事に満足しています。",cat:"感情"},
+  {es:"emocionado",pr:"e·mo·θio·ná·do",ja:"興奮している・感動している",exEs:"Estoy emocionado por el viaje.",exJa:"旅行が楽しみで興奮しています。",cat:"感情"},
+  {es:"entusiasmado",pr:"en·tu·sias·má·do",ja:"熱狂している",exEs:"Está entusiasmado con el proyecto.",exJa:"プロジェクトに熱狂しています。",cat:"感情"},
+  {es:"optimista",pr:"op·ti·mís·ta",ja:"楽観的な",exEs:"Soy muy optimista.",exJa:"とても楽観的です。",cat:"感情"},
+  {es:"orgulloso",pr:"or·ɣu·ʎó·so",ja:"誇りに思っている",exEs:"Estoy orgulloso de ti.",exJa:"あなたを誇りに思っています。",cat:"感情"},
+  {es:"satisfecho",pr:"sa·tis·fé·cho",ja:"満足している",exEs:"Estoy satisfecho con el resultado.",exJa:"結果に満足しています。",cat:"感情"},
+  {es:"agradecido",pr:"a·ɣra·de·θí·do",ja:"感謝している",exEs:"Me siento muy agradecido.",exJa:"とても感謝しています。",cat:"感情"},
+  {es:"tranquilo",pr:"tran·kí·lo",ja:"落ち着いた・穏やかな",exEs:"Estoy muy tranquilo.",exJa:"とても落ち着いています。",cat:"感情"},
+  {es:"relajado",pr:"re·la·xá·do",ja:"リラックスしている",exEs:"Me siento relajado.",exJa:"リラックスしています。",cat:"感情"},
+  {es:"sereno",pr:"se·ré·no",ja:"穏やかな・清澄な",exEs:"Su actitud es serena.",exJa:"態度は穏やかです。",cat:"感情"},
+  {es:"paciente",pr:"pa·θiém·te",ja:"忍耐強い・患者",exEs:"Hay que ser paciente.",exJa:"忍耐強くなければなりません。",cat:"感情"},
+  {es:"triste",pr:"trís·te",ja:"悲しい",exEs:"Estoy muy triste.",exJa:"とても悲しいです。",cat:"感情"},
+  {es:"deprimido",pr:"de·pri·mí·do",ja:"落ち込んだ・うつの",exEs:"Se siente deprimido.",exJa:"落ち込んでいます。",cat:"感情"},
+  {es:"melancólico",pr:"me·lan·kó·li·ko",ja:"メランコリックな",exEs:"La música es melancólica.",exJa:"音楽はメランコリックです。",cat:"感情"},
+  {es:"solo",pr:"só·lo",ja:"孤独な・一人の",exEs:"Me siento muy solo.",exJa:"とても孤独に感じています。",cat:"感情"},
+  {es:"decepcionado",pr:"de·θep·θio·ná·do",ja:"失望した",exEs:"Estoy muy decepcionado.",exJa:"とても失望しています。",cat:"感情"},
+  {es:"frustrado",pr:"frus·trá·do",ja:"フラストレーションを感じている",exEs:"Estoy muy frustrado.",exJa:"とてもフラストレーションを感じています。",cat:"感情"},
+  {es:"enojado",pr:"e·no·xá·do",ja:"怒っている",exEs:"Estoy muy enojado.",exJa:"とても怒っています。",cat:"感情"},
+  {es:"furioso",pr:"fu·rió·so",ja:"激怒している",exEs:"Está furioso conmigo.",exJa:"私に激怒しています。",cat:"感情"},
+  {es:"irritado",pr:"i·rri·tá·do",ja:"イライラしている",exEs:"Me siento irritado.",exJa:"イライラしています。",cat:"感情"},
+  {es:"molesto",pr:"mo·lés·to",ja:"迷惑な・不快な",exEs:"Estoy molesto contigo.",exJa:"あなたに不満があります。",cat:"感情"},
+  {es:"indignado",pr:"in·diɣ·ná·do",ja:"憤慨している",exEs:"Estamos todos indignados.",exJa:"私たち全員が憤慨しています。",cat:"感情"},
+  {es:"celoso",pr:"θe·ló·so",ja:"嫉妬している",exEs:"Se pone celoso.",exJa:"嫉妬しています。",cat:"感情"},
+  {es:"avergonzado",pr:"a·ber·ɣon·θá·do",ja:"恥ずかしい",exEs:"Me siento avergonzado.",exJa:"恥ずかしく感じています。",cat:"感情"},
+  {es:"culpable",pr:"kul·pá·ble",ja:"罪悪感がある",exEs:"Me siento culpable.",exJa:"罪悪感があります。",cat:"感情"},
+  {es:"asustado",pr:"a·sus·tá·do",ja:"怖がっている",exEs:"El niño está asustado.",exJa:"子どもが怖がっています。",cat:"感情"},
+  {es:"nervioso",pr:"ner·bió·so",ja:"緊張している",exEs:"Estoy nervioso por el examen.",exJa:"試験で緊張しています。",cat:"感情"},
+  {es:"ansioso",pr:"an·sió·so",ja:"不安な",exEs:"Se siente ansioso.",exJa:"不安に感じています。",cat:"感情"},
+  {es:"estresado",pr:"es·tre·sá·do",ja:"ストレスを感じている",exEs:"Estoy muy estresado.",exJa:"とてもストレスを感じています。",cat:"感情"},
+  {es:"agotado",pr:"a·ɣo·tá·do",ja:"疲れ果てた",exEs:"Estoy completamente agotado.",exJa:"完全に疲れ果てています。",cat:"感情"},
+  {es:"aburrido",pr:"a·bu·rrí·do",ja:"退屈している",exEs:"Me aburro mucho.",exJa:"とても退屈しています。",cat:"感情"},
+  {es:"confundido",pr:"kon·fun·dí·do",ja:"混乱している",exEs:"Estoy confundido.",exJa:"混乱しています。",cat:"感情"},
+  {es:"inseguro",pr:"in·se·ɣú·ro",ja:"不安定な・自信がない",exEs:"Se siente inseguro.",exJa:"自信がありません。",cat:"感情"},
+  {es:"tímido",pr:"tí·mi·do",ja:"内気な・恥ずかしがり屋",exEs:"Es muy tímido.",exJa:"とても内気です。",cat:"感情"},
+  {es:"curioso",pr:"ku·rió·so",ja:"好奇心旺盛な",exEs:"Los niños son curiosos.",exJa:"子どもたちは好奇心旺盛です。",cat:"感情"},
+  {es:"fascinado",pr:"fas·θi·ná·do",ja:"魅了されている",exEs:"Estoy fascinado con España.",exJa:"スペインに魅了されています。",cat:"感情"},
+  {es:"sorprendido",pr:"sor·pren·dí·do",ja:"驚いている",exEs:"Estoy muy sorprendido.",exJa:"とても驚いています。",cat:"感情"},
+  {es:"enamorado",pr:"e·na·mo·rá·do",ja:"恋をしている",exEs:"Está enamorado de ella.",exJa:"彼女に恋をしています。",cat:"感情"},
+  {es:"cariñoso",pr:"ka·ri·ɲó·so",ja:"愛情深い",exEs:"Es una persona cariñosa.",exJa:"愛情深い人です。",cat:"感情"},
+  {es:"compasivo",pr:"kom·pa·sí·bo",ja:"思いやりがある",exEs:"Es muy compasivo.",exJa:"とても思いやりがあります。",cat:"感情"},
+  {es:"generoso",pr:"xe·ne·ró·so",ja:"寛大な・気前の良い",exEs:"Es una persona muy generosa.",exJa:"とても気前の良い人です。",cat:"感情"},
+  {es:"amable",pr:"a·má·ble",ja:"親切な",exEs:"Todos son muy amables.",exJa:"みんなとても親切です。",cat:"感情"},
+  {es:"valiente",pr:"ba·liém·te",ja:"勇気ある",exEs:"Es muy valiente.",exJa:"とても勇気があります。",cat:"感情"},
+  {es:"seguro",pr:"se·ɣú·ro",ja:"自信がある・安全な",exEs:"Se muestra muy seguro.",exJa:"とても自信があるように見えます。",cat:"感情"},
+  {es:"determinado",pr:"de·ter·mi·ná·do",ja:"決意している",exEs:"Está muy determinado.",exJa:"とても決意しています。",cat:"感情"},
+  {es:"apasionado",pr:"a·pa·sio·ná·do",ja:"情熱的な",exEs:"Es apasionado por la música.",exJa:"音楽に情熱的です。",cat:"感情"},
+  {es:"motivado",pr:"mo·ti·bá·do",ja:"やる気がある",exEs:"Estoy muy motivado.",exJa:"とてもやる気があります。",cat:"感情"},
+  {es:"creativo",pr:"kre·a·tí·bo",ja:"創造的な",exEs:"Es una persona muy creativa.",exJa:"とても創造的な人です。",cat:"感情"},
+  {es:"sensible",pr:"sen·sí·ble",ja:"敏感な・感受性豊か",exEs:"Es muy sensible.",exJa:"とても感受性が豊かです。",cat:"感情"},
+  {es:"romántico",pr:"ro·mán·ti·ko",ja:"ロマンチックな",exEs:"Es un gesto romántico.",exJa:"ロマンチックなジェスチャーです。",cat:"感情"},
+  {es:"pesimista",pr:"pe·si·mís·ta",ja:"悲観的な",exEs:"No seas pesimista.",exJa:"悲観的にならないでください。",cat:"感情"},
+  {es:"realista",pr:"re·a·lís·ta",ja:"現実的な",exEs:"Sé realista.",exJa:"現実的になってください。",cat:"感情"},
+  {es:"impulsivo",pr:"im·pul·sí·bo",ja:"衝動的な",exEs:"Es muy impulsivo.",exJa:"とても衝動的です。",cat:"感情"},
+  {es:"reflexivo",pr:"re·flek·sí·bo",ja:"思慮深い",exEs:"Es una persona reflexiva.",exJa:"思慮深い人です。",cat:"感情"},
+  {es:"tolerante",pr:"to·le·rán·te",ja:"寛容な",exEs:"Sé más tolerante.",exJa:"もっと寛容になってください。",cat:"感情"},
+  {es:"flexible",pr:"flek·sí·ble",ja:"柔軟な",exEs:"Hay que ser flexible.",exJa:"柔軟にならなければなりません。",cat:"感情"},
+  {es:"honesto",pr:"o·nés·to",ja:"誠実な",exEs:"Es muy honesto.",exJa:"とても誠実です。",cat:"感情"},
+  {es:"leal",pr:"le·ál",ja:"忠実な",exEs:"Es un amigo muy leal.",exJa:"とても忠実な友人です。",cat:"感情"},
+  {es:"sociable",pr:"so·θiá·ble",ja:"社交的な",exEs:"Es muy sociable.",exJa:"とても社交的です。",cat:"感情"},
+  {es:"introvertido",pr:"in·tro·ber·tí·do",ja:"内向的な",exEs:"Soy bastante introvertido.",exJa:"かなり内向的です。",cat:"感情"},
+  {es:"extrovertido",pr:"eks·tro·ber·tí·do",ja:"外向的な",exEs:"Mi hermana es muy extrovertida.",exJa:"姉はとても外向的です。",cat:"感情"},
+  {es:"envidia",pr:"em·bí·dia",ja:"嫉妬・羨ましい",exEs:"Siento envidia.",exJa:"羨ましいです。",cat:"感情"},
+  {es:"nostalgia",pr:"nos·tál·xia",ja:"懐かしさ・郷愁",exEs:"Me da nostalgia.",exJa:"懐かしく感じます。",cat:"感情"},
+  {es:"esperanza",pr:"es·pe·rán·θa",ja:"希望",exEs:"Tengo mucha esperanza.",exJa:"希望がたくさんあります。",cat:"感情"},
+  {es:"miedo",pr:"mié·do",ja:"恐れ・怖さ",exEs:"Tengo miedo a las arañas.",exJa:"クモが怖いです。",cat:"感情"},
+  {es:"vergüenza",pr:"ber·ɣwén·θa",ja:"恥",exEs:"Me da vergüenza.",exJa:"恥ずかしいです。",cat:"感情"},
+  {es:"orgullo",pr:"or·ɣú·ʎo",ja:"誇り",exEs:"Siento orgullo.",exJa:"誇りを感じます。",cat:"感情"},
+  {es:"amor",pr:"a·mór",ja:"愛",exEs:"El amor es poderoso.",exJa:"愛は強力です。",cat:"感情"},
+  {es:"odio",pr:"ó·dio",ja:"憎しみ",exEs:"El odio destruye.",exJa:"憎しみは破壊します。",cat:"感情"},
+  {es:"alegría",pr:"a·le·ɣrí·a",ja:"喜び",exEs:"Me llena de alegría.",exJa:"喜びでいっぱいです。",cat:"感情"},
+  {es:"tristeza",pr:"tris·té·θa",ja:"悲しみ",exEs:"La tristeza pasará.",exJa:"悲しみは過ぎ去ります。",cat:"感情"},
+  {es:"ira",pr:"í·ra",ja:"怒り",exEs:"Controla tu ira.",exJa:"怒りをコントロールしてください。",cat:"感情"},
+  {es:"paz",pr:"paθ",ja:"平和・平静",exEs:"Necesito paz.",exJa:"平和が必要です。",cat:"感情"},
+  {es:"humor",pr:"u·mór",ja:"ユーモア・気分",exEs:"Tiene buen humor.",exJa:"気分がいいです。",cat:"感情"},
+  // 天気 (251-330)
+  {es:"tiempo",pr:"tiém·po",ja:"天気・時間",exEs:"¿Qué tiempo hace?",exJa:"天気はどうですか？",cat:"天気"},
+  {es:"clima",pr:"klí·ma",ja:"気候",exEs:"El clima es templado.",exJa:"気候は温暖です。",cat:"天気"},
+  {es:"temperatura",pr:"tem·pe·ra·tú·ra",ja:"気温・温度",exEs:"La temperatura es alta.",exJa:"気温が高いです。",cat:"天気"},
+  {es:"sol",pr:"sol",ja:"太陽・日差し",exEs:"Hay mucho sol hoy.",exJa:"今日は日差しが強いです。",cat:"天気"},
+  {es:"calor",pr:"ka·lór",ja:"暑さ・熱",exEs:"Hace mucho calor.",exJa:"とても暑いです。",cat:"天気"},
+  {es:"frío",pr:"frí·o",ja:"寒さ",exEs:"Hace mucho frío.",exJa:"とても寒いです。",cat:"天気"},
+  {es:"lluvia",pr:"ʎú·bia",ja:"雨",exEs:"Hay lluvia todo el día.",exJa:"一日中雨が降っています。",cat:"天気"},
+  {es:"nieve",pr:"nié·be",ja:"雪",exEs:"Cayó mucha nieve.",exJa:"雪がたくさん降りました。",cat:"天気"},
+  {es:"niebla",pr:"nié·bla",ja:"霧",exEs:"Hay mucha niebla.",exJa:"霧がたくさんかかっています。",cat:"天気"},
+  {es:"nube",pr:"nú·be",ja:"雲",exEs:"Hay muchas nubes.",exJa:"雲がたくさんあります。",cat:"天気"},
+  {es:"viento",pr:"biém·to",ja:"風",exEs:"El viento es muy fuerte.",exJa:"風がとても強いです。",cat:"天気"},
+  {es:"tormenta",pr:"tor·mém·ta",ja:"嵐",exEs:"Viene una tormenta.",exJa:"嵐が来ます。",cat:"天気"},
+  {es:"trueno",pr:"trwé·no",ja:"雷（音）",exEs:"Se escuchan los truenos.",exJa:"雷の音が聞こえます。",cat:"天気"},
+  {es:"relámpago",pr:"re·lám·pa·ɣo",ja:"稲妻",exEs:"Vi un relámpago.",exJa:"稲妻を見ました。",cat:"天気"},
+  {es:"granizo",pr:"ɣra·ní·θo",ja:"雹（ひょう）",exEs:"Cayó granizo.",exJa:"雹が降りました。",cat:"天気"},
+  {es:"helada",pr:"e·lá·da",ja:"霜・凍結",exEs:"Esta noche habrá helada.",exJa:"今夜は霜が降ります。",cat:"天気"},
+  {es:"llovizna",pr:"ʎo·bíθ·na",ja:"霧雨",exEs:"Hay llovizna afuera.",exJa:"外は霧雨です。",cat:"天気"},
+  {es:"tornado",pr:"tor·ná·do",ja:"竜巻",exEs:"Un tornado destruyó la ciudad.",exJa:"竜巻が町を破壊しました。",cat:"天気"},
+  {es:"huracán",pr:"u·ra·kán",ja:"ハリケーン",exEs:"El huracán se aproxima.",exJa:"ハリケーンが近づいています。",cat:"天気"},
+  {es:"terremoto",pr:"te·rre·mó·to",ja:"地震",exEs:"Hubo un terremoto.",exJa:"地震がありました。",cat:"天気"},
+  {es:"inundación",pr:"i·nun·da·θión",ja:"洪水",exEs:"Las inundaciones causaron daños.",exJa:"洪水が被害をもたらしました。",cat:"天気"},
+  {es:"sequía",pr:"se·kí·a",ja:"干ばつ",exEs:"Hay una sequía grave.",exJa:"深刻な干ばつが続いています。",cat:"天気"},
+  {es:"soleado",pr:"so·le·á·do",ja:"晴れた",exEs:"Hoy está muy soleado.",exJa:"今日はとても晴れています。",cat:"天気"},
+  {es:"nublado",pr:"nu·blá·do",ja:"曇った",exEs:"Está muy nublado.",exJa:"とても曇っています。",cat:"天気"},
+  {es:"lluvioso",pr:"ʎu·bió·so",ja:"雨の多い",exEs:"El otoño es lluvioso.",exJa:"秋は雨が多いです。",cat:"天気"},
+  {es:"ventoso",pr:"ben·tó·so",ja:"風の強い",exEs:"Es un día ventoso.",exJa:"風が強い日です。",cat:"天気"},
+  {es:"templado",pr:"tem·plá·do",ja:"温暖な",exEs:"El clima es muy templado.",exJa:"気候はとても温暖です。",cat:"天気"},
+  {es:"cálido",pr:"ká·li·do",ja:"暖かい",exEs:"Es un día cálido.",exJa:"暖かい日です。",cat:"天気"},
+  {es:"húmedo",pr:"ú·me·do",ja:"湿った",exEs:"El ambiente es muy húmedo.",exJa:"環境はとても湿っています。",cat:"天気"},
+  {es:"seco",pr:"sé·ko",ja:"乾燥した",exEs:"El clima es seco.",exJa:"気候は乾燥しています。",cat:"天気"},
+  {es:"pronóstico",pr:"pro·nós·ti·ko",ja:"天気予報",exEs:"El pronóstico del tiempo.",exJa:"天気予報。",cat:"天気"},
+  {es:"paraguas",pr:"pa·rá·ɣwas",ja:"傘",exEs:"Lleva el paraguas.",exJa:"傘を持って行ってください。",cat:"天気"},
+  {es:"calentamiento global",pr:"ka·len·ta·miém·to",ja:"地球温暖化",exEs:"El calentamiento global es una amenaza.",exJa:"地球温暖化は脅威です。",cat:"天気"},
+  {es:"cambio climático",pr:"kám·bio kli·má·ti·ko",ja:"気候変動",exEs:"El cambio climático nos afecta.",exJa:"気候変動が私たちに影響しています。",cat:"天気"},
+  {es:"brisa",pr:"brí·sa",ja:"そよ風",exEs:"Hay una brisa agradable.",exJa:"気持ちいいそよ風が吹いています。",cat:"天気"},
+  {es:"aguacero",pr:"a·ɣwa·θé·ro",ja:"にわか雨",exEs:"Cayó un aguacero.",exJa:"にわか雨が降りました。",cat:"天気"},
+  {es:"despejado",pr:"des·pe·xá·do",ja:"晴れ渡った",exEs:"El cielo está despejado.",exJa:"空は晴れ渡っています。",cat:"天気"},
+  {es:"grado",pr:"ɣrá·do",ja:"度（℃）",exEs:"Hace treinta grados.",exJa:"30度あります。",cat:"天気"},
+  {es:"humedad",pr:"u·me·dád",ja:"湿度",exEs:"La humedad es alta.",exJa:"湿度が高いです。",cat:"天気"},
+  {es:"presión atmosférica",pr:"pre·sión",ja:"大気圧",exEs:"La presión está bajando.",exJa:"気圧が下がっています。",cat:"天気"},
+  // 自然 (331-430)
+  {es:"naturaleza",pr:"na·tu·ra·lé·θa",ja:"自然",exEs:"La naturaleza es hermosa.",exJa:"自然は美しいです。",cat:"自然"},
+  {es:"medio ambiente",pr:"mé·dio am·biém·te",ja:"環境",exEs:"Cuida el medio ambiente.",exJa:"環境を大切にしてください。",cat:"自然"},
+  {es:"ecosistema",pr:"e·ko·sis·té·ma",ja:"生態系",exEs:"El ecosistema está en peligro.",exJa:"生態系が危機に瀕しています。",cat:"自然"},
+  {es:"bosque",pr:"bós·ke",ja:"森",exEs:"El bosque es denso.",exJa:"森は深いです。",cat:"自然"},
+  {es:"selva",pr:"sél·ba",ja:"熱帯雨林・ジャングル",exEs:"La selva amazónica.",exJa:"アマゾンのジャングル。",cat:"自然"},
+  {es:"desierto",pr:"de·siér·to",ja:"砂漠",exEs:"El desierto del Sáhara.",exJa:"サハラ砂漠。",cat:"自然"},
+  {es:"montaña",pr:"mon·tá·ɲa",ja:"山",exEs:"Las montañas son altas.",exJa:"山は高いです。",cat:"自然"},
+  {es:"volcán",pr:"bol·kán",ja:"火山",exEs:"El volcán está activo.",exJa:"火山は活動中です。",cat:"自然"},
+  {es:"río",pr:"rí·o",ja:"川",exEs:"El río es muy largo.",exJa:"川はとても長いです。",cat:"自然"},
+  {es:"lago",pr:"lá·ɣo",ja:"湖",exEs:"El lago es cristalino.",exJa:"湖は透き通っています。",cat:"自然"},
+  {es:"mar",pr:"mar",ja:"海",exEs:"El mar está calmo.",exJa:"海は穏やかです。",cat:"自然"},
+  {es:"océano",pr:"o·θé·a·no",ja:"大洋",exEs:"El océano Pacífico.",exJa:"太平洋。",cat:"自然"},
+  {es:"isla",pr:"ís·la",ja:"島",exEs:"La isla es paradisíaca.",exJa:"島は楽園のようです。",cat:"自然"},
+  {es:"costa",pr:"kós·ta",ja:"海岸",exEs:"La costa española es preciosa.",exJa:"スペインの海岸は素晴らしいです。",cat:"自然"},
+  {es:"playa",pr:"plá·ya",ja:"ビーチ",exEs:"La playa está llena.",exJa:"ビーチは混んでいます。",cat:"自然"},
+  {es:"acantilado",pr:"a·kan·ti·lá·do",ja:"断崖・崖",exEs:"El acantilado es impresionante.",exJa:"断崖は圧倒的です。",cat:"自然"},
+  {es:"valle",pr:"bá·ʎe",ja:"谷",exEs:"El valle es verde.",exJa:"谷は緑豊かです。",cat:"自然"},
+  {es:"llanura",pr:"ʎa·nú·ra",ja:"平原",exEs:"La llanura es extensa.",exJa:"平原は広大です。",cat:"自然"},
+  {es:"árbol",pr:"ár·bol",ja:"木",exEs:"El árbol es muy viejo.",exJa:"木はとても古いです。",cat:"自然"},
+  {es:"planta",pr:"plán·ta",ja:"植物",exEs:"Esta planta es exótica.",exJa:"この植物は珍しいです。",cat:"自然"},
+  {es:"flor",pr:"flor",ja:"花",exEs:"Las flores son bonitas.",exJa:"花はきれいです。",cat:"自然"},
+  {es:"hierba",pr:"yér·ba",ja:"草・ハーブ",exEs:"La hierba está mojada.",exJa:"草が濡れています。",cat:"自然"},
+  {es:"hoja",pr:"ó·xa",ja:"葉",exEs:"Las hojas caen en otoño.",exJa:"秋に葉が落ちます。",cat:"自然"},
+  {es:"raíz",pr:"ra·íθ",ja:"根",exEs:"Las raíces son profundas.",exJa:"根は深いです。",cat:"自然"},
+  {es:"semilla",pr:"se·mí·ʎa",ja:"種",exEs:"Planta la semilla.",exJa:"種を植えてください。",cat:"自然"},
+  {es:"roble",pr:"ró·ble",ja:"樫の木",exEs:"El roble es fuerte.",exJa:"樫の木は丈夫です。",cat:"自然"},
+  {es:"pino",pr:"pí·no",ja:"松の木",exEs:"El bosque de pinos.",exJa:"松林。",cat:"自然"},
+  {es:"olivo",pr:"o·lí·bo",ja:"オリーブの木",exEs:"Los olivos son del Mediterráneo.",exJa:"オリーブは地中海のものです。",cat:"自然"},
+  {es:"animal",pr:"a·ni·mál",ja:"動物",exEs:"Los animales salvajes.",exJa:"野生動物。",cat:"自然"},
+  {es:"pájaro",pr:"pá·xa·ro",ja:"鳥",exEs:"El pájaro canta.",exJa:"鳥が歌っています。",cat:"自然"},
+  {es:"lobo",pr:"ló·bo",ja:"狼",exEs:"El lobo aúlla.",exJa:"狼が遠吠えをします。",cat:"自然"},
+  {es:"oso",pr:"ó·so",ja:"クマ",exEs:"El oso pardo está en peligro.",exJa:"ヒグマは絶滅危惧種です。",cat:"自然"},
+  {es:"serpiente",pr:"ser·piém·te",ja:"蛇",exEs:"La serpiente es venenosa.",exJa:"蛇は毒を持っています。",cat:"自然"},
+  {es:"delfín",pr:"del·fín",ja:"イルカ",exEs:"Los delfines son inteligentes.",exJa:"イルカは賢いです。",cat:"自然"},
+  {es:"ballena",pr:"ba·ʎé·na",ja:"クジラ",exEs:"La ballena azul es enorme.",exJa:"シロナガスクジラは巨大です。",cat:"自然"},
+  {es:"mariposa",pr:"ma·ri·pó·sa",ja:"蝶",exEs:"La mariposa vuela.",exJa:"蝶が飛んでいます。",cat:"自然"},
+  {es:"abeja",pr:"a·bé·xa",ja:"蜜蜂",exEs:"Las abejas producen miel.",exJa:"蜜蜂は蜂蜜を作ります。",cat:"自然"},
+  {es:"roca",pr:"ró·ka",ja:"岩",exEs:"La roca es muy dura.",exJa:"岩はとても硬いです。",cat:"自然"},
+  {es:"arena",pr:"a·ré·na",ja:"砂",exEs:"La arena de la playa.",exJa:"砂浜の砂。",cat:"自然"},
+  {es:"tierra",pr:"tiér·ra",ja:"土・地球",exEs:"La tierra es fértil.",exJa:"土は肥沃です。",cat:"自然"},
+  {es:"energía solar",pr:"e·ner·xí·a so·lár",ja:"太陽エネルギー",exEs:"La energía solar es limpia.",exJa:"太陽エネルギーはクリーンです。",cat:"自然"},
+  {es:"reciclaje",pr:"re·θi·klá·xe",ja:"リサイクル",exEs:"El reciclaje es importante.",exJa:"リサイクルは重要です。",cat:"自然"},
+  {es:"extinción",pr:"eks·tink·θión",ja:"絶滅",exEs:"Muchas especies están en extinción.",exJa:"多くの種が絶滅の危機にあります。",cat:"自然"},
+  {es:"reserva natural",pr:"re·sér·ba na·tu·rál",ja:"自然保護区",exEs:"Visitamos la reserva natural.",exJa:"自然保護区を訪れました。",cat:"自然"},
+  {es:"contaminación",pr:"kon·ta·mi·na·θión",ja:"汚染",exEs:"La contaminación del aire.",exJa:"大気汚染。",cat:"自然"},
+  {es:"sostenible",pr:"sos·te·ní·ble",ja:"持続可能な",exEs:"Desarrollo sostenible.",exJa:"持続可能な開発。",cat:"自然"},
+  {es:"biodiversidad",pr:"bio·di·ber·si·dád",ja:"生物多様性",exEs:"La biodiversidad es esencial.",exJa:"生物多様性は不可欠です。",cat:"自然"},
+  {es:"deshielo",pr:"des·yé·lo",ja:"融解・雪解け",exEs:"El deshielo de los polos.",exJa:"極地の融解。",cat:"自然"},
+  {es:"parque nacional",pr:"pár·ke na·θio·nál",ja:"国立公園",exEs:"El parque nacional es hermoso.",exJa:"国立公園は美しいです。",cat:"自然"},
+  {es:"ecológico",pr:"e·ko·ló·xi·ko",ja:"エコロジカルな",exEs:"Productos ecológicos.",exJa:"エコ製品。",cat:"自然"},
+  {es:"campo",pr:"kám·po",ja:"田舎・野原",exEs:"Vivir en el campo.",exJa:"田舎に住む。",cat:"自然"},
+  {es:"pradera",pr:"pra·dé·ra",ja:"草原",exEs:"La pradera es verde.",exJa:"草原は緑です。",cat:"自然"},
+  {es:"cueva",pr:"kwé·ba",ja:"洞窟",exEs:"La cueva es oscura.",exJa:"洞窟は暗いです。",cat:"自然"},
+  {es:"catarata",pr:"ka·ta·rá·ta",ja:"滝",exEs:"Las cataratas son impresionantes.",exJa:"滝は壮観です。",cat:"自然"},
+  {es:"mineral",pr:"mi·ne·rál",ja:"鉱物",exEs:"Los minerales preciosos.",exJa:"貴重な鉱物。",cat:"自然"},
+  {es:"piedra",pr:"pié·dra",ja:"石",exEs:"Una piedra preciosa.",exJa:"宝石。",cat:"自然"},
+  {es:"golfo",pr:"gól·fo",ja:"湾",exEs:"El golfo de México.",exJa:"メキシコ湾。",cat:"自然"},
+  {es:"arrecife",pr:"a·rre·θí·fe",ja:"サンゴ礁",exEs:"El arrecife de coral.",exJa:"サンゴ礁。",cat:"自然"},
+  {es:"delta",pr:"dél·ta",ja:"デルタ・三角州",exEs:"El delta del Nilo.",exJa:"ナイル川のデルタ。",cat:"自然"},
+  // 趣味 (431-500)
+  {es:"afición",pr:"a·fi·θión",ja:"趣味・熱狂",exEs:"¿Cuál es tu afición?",exJa:"趣味は何ですか？",cat:"趣味"},
+  {es:"pasatiempo",pr:"pa·sa·tiém·po",ja:"暇つぶし・趣味",exEs:"Leer es mi pasatiempo.",exJa:"読書が趣味です。",cat:"趣味"},
+  {es:"deporte",pr:"de·pór·te",ja:"スポーツ",exEs:"Hago deporte cada día.",exJa:"毎日スポーツをします。",cat:"趣味"},
+  {es:"música",pr:"mú·si·ka",ja:"音楽",exEs:"Me encanta la música.",exJa:"音楽が大好きです。",cat:"趣味"},
+  {es:"arte",pr:"ár·te",ja:"芸術",exEs:"El arte es inspirador.",exJa:"芸術は刺激的です。",cat:"趣味"},
+  {es:"pintura",pr:"pin·tú·ra",ja:"絵画",exEs:"La pintura es su pasión.",exJa:"絵画が彼の情熱です。",cat:"趣味"},
+  {es:"fotografía",pr:"fo·to·ɣra·fí·a",ja:"写真",exEs:"La fotografía es su hobby.",exJa:"写真が趣味です。",cat:"趣味"},
+  {es:"cine",pr:"θí·ne",ja:"映画",exEs:"Me gusta el cine español.",exJa:"スペイン映画が好きです。",cat:"趣味"},
+  {es:"teatro",pr:"te·á·tro",ja:"演劇・劇場",exEs:"El teatro clásico.",exJa:"古典演劇。",cat:"趣味"},
+  {es:"senderismo",pr:"sen·de·rís·mo",ja:"ハイキング",exEs:"Hacemos senderismo los fines de semana.",exJa:"週末にハイキングします。",cat:"趣味"},
+  {es:"jardinería",pr:"xar·di·ne·rí·a",ja:"ガーデニング",exEs:"La jardinería me relaja.",exJa:"ガーデニングがリラックスになります。",cat:"趣味"},
+  {es:"coleccionar",pr:"ko·lek·θio·nár",ja:"コレクションする",exEs:"Colecciona monedas antiguas.",exJa:"古いコインを集めています。",cat:"趣味"},
+  {es:"ajedrez",pr:"a·xe·dréθ",ja:"チェス",exEs:"Juego al ajedrez.",exJa:"チェスをします。",cat:"趣味"},
+  {es:"videojuegos",pr:"bi·de·o·xwé·ɣos",ja:"ビデオゲーム",exEs:"Me gustan los videojuegos.",exJa:"ビデオゲームが好きです。",cat:"趣味"},
+  {es:"camping",pr:"kám·piŋ",ja:"キャンプ",exEs:"Hacemos camping en el bosque.",exJa:"森でキャンプします。",cat:"趣味"},
+  {es:"pesca",pr:"pés·ka",ja:"釣り",exEs:"La pesca en el río.",exJa:"川での釣り。",cat:"趣味"},
+  {es:"ciclismo",pr:"θi·klís·mo",ja:"サイクリング",exEs:"El ciclismo es sano.",exJa:"サイクリングは健康的です。",cat:"趣味"},
+  {es:"yoga",pr:"yó·ɣa",ja:"ヨガ",exEs:"Practico yoga cada mañana.",exJa:"毎朝ヨガをします。",cat:"趣味"},
+  {es:"meditación",pr:"me·di·ta·θión",ja:"瞑想",exEs:"La meditación reduce el estrés.",exJa:"瞑想はストレスを軽減します。",cat:"趣味"},
+  {es:"fútbol",pr:"fút·bol",ja:"サッカー",exEs:"El fútbol es el deporte rey.",exJa:"サッカーは王様のスポーツです。",cat:"趣味"},
+  {es:"tenis",pr:"té·nis",ja:"テニス",exEs:"Juego al tenis los sábados.",exJa:"土曜日にテニスをします。",cat:"趣味"},
+  {es:"natación",pr:"na·ta·θión",ja:"水泳",exEs:"La natación es completa.",exJa:"水泳は全身運動です。",cat:"趣味"},
+  {es:"escalada",pr:"es·ka·lá·da",ja:"ロッククライミング",exEs:"La escalada es emocionante.",exJa:"ロッククライミングは興奮します。",cat:"趣味"},
+  {es:"surf",pr:"surf",ja:"サーフィン",exEs:"Aprendo a hacer surf.",exJa:"サーフィンを習っています。",cat:"趣味"},
+  {es:"esquí",pr:"es·kí",ja:"スキー",exEs:"Esquío en los Alpes.",exJa:"アルプスでスキーをします。",cat:"趣味"},
+  {es:"artes marciales",pr:"ár·tes mar·θiá·les",ja:"武道・格闘技",exEs:"Practico artes marciales.",exJa:"武道を練習しています。",cat:"趣味"},
+  {es:"guitarra",pr:"xi·tá·rra",ja:"ギター",exEs:"Toco la guitarra.",exJa:"ギターを弾きます。",cat:"趣味"},
+  {es:"piano",pr:"piá·no",ja:"ピアノ",exEs:"Aprendo a tocar el piano.",exJa:"ピアノを習っています。",cat:"趣味"},
+  {es:"violín",pr:"bio·lín",ja:"バイオリン",exEs:"Toca el violín muy bien.",exJa:"バイオリンをとても上手に弾きます。",cat:"趣味"},
+  {es:"concierto",pr:"kon·θiér·to",ja:"コンサート",exEs:"Voy a un concierto.",exJa:"コンサートに行きます。",cat:"趣味"},
+  {es:"exposición",pr:"eks·po·si·θión",ja:"展覧会・展示",exEs:"Una exposición de arte.",exJa:"美術展。",cat:"趣味"},
+  {es:"museos",pr:"mu·sé·os",ja:"美術館・博物館",exEs:"Visito museos los domingos.",exJa:"日曜日に美術館を訪れます。",cat:"趣味"},
+  {es:"lectura",pr:"lek·tú·ra",ja:"読書",exEs:"La lectura es mi pasión.",exJa:"読書が情熱です。",cat:"趣味"},
+  {es:"escritura",pr:"es·kri·tú·ra",ja:"書くこと",exEs:"La escritura creativa.",exJa:"創作的な書き物。",cat:"趣味"},
+  {es:"poesía",pr:"po·e·sí·a",ja:"詩",exEs:"Me gusta la poesía.",exJa:"詩が好きです。",cat:"趣味"},
+  {es:"novela",pr:"no·bé·la",ja:"小説",exEs:"Leo novelas históricas.",exJa:"歴史小説を読みます。",cat:"趣味"},
+  {es:"cocina",pr:"ko·θí·na",ja:"料理（趣味として）",exEs:"La cocina es mi hobby.",exJa:"料理が趣味です。",cat:"趣味"},
+  {es:"voluntariado",pr:"bo·lun·ta·riá·do",ja:"ボランティア",exEs:"Hago voluntariado.",exJa:"ボランティアをしています。",cat:"趣味"},
+  {es:"viaje",pr:"biá·xe",ja:"旅行",exEs:"Me encanta viajar.",exJa:"旅行が大好きです。",cat:"趣味"},
+  {es:"idiomas",pr:"i·dió·mas",ja:"外国語",exEs:"Aprendo idiomas.",exJa:"外国語を学んでいます。",cat:"趣味"},
+  {es:"historia",pr:"is·tó·ria",ja:"歴史",exEs:"La historia es fascinante.",exJa:"歴史は魅力的です。",cat:"趣味"},
+  {es:"astronomía",pr:"as·tro·no·mí·a",ja:"天文学",exEs:"La astronomía es apasionante.",exJa:"天文学は情熱的です。",cat:"趣味"},
+  {es:"podcast",pr:"pód·kast",ja:"ポッドキャスト",exEs:"Escucho podcasts.",exJa:"ポッドキャストを聴きます。",cat:"趣味"},
+  {es:"maratón",pr:"ma·ra·tón",ja:"マラソン",exEs:"Corro maratones.",exJa:"マラソンを走ります。",cat:"趣味"},
+  {es:"halterofilia",pr:"al·te·ro·fí·lia",ja:"重量挙げ",exEs:"Practico halterofilia.",exJa:"重量挙げをしています。",cat:"趣味"},
+  {es:"gimnasia",pr:"xim·ná·sia",ja:"体操",exEs:"La gimnasia artística.",exJa:"器械体操。",cat:"趣味"},
+  {es:"buceo",pr:"bu·θé·o",ja:"スキューバダイビング",exEs:"El buceo en el Caribe.",exJa:"カリブ海でのスキューバダイビング。",cat:"趣味"},
+  {es:"golf",pr:"golf",ja:"ゴルフ",exEs:"Juego al golf los domingos.",exJa:"日曜日にゴルフをします。",cat:"趣味"},
+  {es:"montañismo",pr:"mon·ta·ɲís·mo",ja:"登山",exEs:"El montañismo es peligroso.",exJa:"登山は危険です。",cat:"趣味"},
+  {es:"baile flamenco",pr:"bái·le fla·mém·ko",ja:"フラメンコ",exEs:"El flamenco es arte español.",exJa:"フラメンコはスペインの芸術です。",cat:"趣味"},
+  {es:"zumba",pr:"θúm·ba",ja:"ズンバ",exEs:"Hago zumba dos veces.",exJa:"週2回ズンバをします。",cat:"趣味"},
+  {es:"pilates",pr:"pi·lá·tes",ja:"ピラティス",exEs:"El pilates es muy bueno.",exJa:"ピラティスはとても良いです。",cat:"趣味"},
+  {es:"cerámica",pr:"θe·rá·mi·ka",ja:"陶芸",exEs:"Tomo clases de cerámica.",exJa:"陶芸教室に通っています。",cat:"趣味"}
+];
+
+// ===== SHARED ENGINE =====
+let mode = 'word';
+let queue = [];
+let currentIndex = 0;
+let isFlipped = false;
+let skipCount = 0;
+let retryCount = 0;
+let progress = {};
+const today = new Date().toISOString().split('T')[0];
+
+function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+function loadProgress() { const raw = localStorage.getItem(LEVEL_KEY); progress = raw ? JSON.parse(raw) : {}; }
+function saveProgress() { localStorage.setItem(LEVEL_KEY, JSON.stringify(progress)); }
+
+function buildQueue() {
+  loadProgress();
+  const due = [], newWords = [];
+  vocab.forEach((w, i) => { const p = progress[i]; if (!p) newWords.push(i); else if (p.nextReview && p.nextReview <= today) due.push(i); });
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  queue = [...shuffle(due), ...shuffle(newWords)];
+}
+
+function showCard() {
+  if (queue.length === 0 || currentIndex >= queue.length) { showDone(); return; }
+  const idx = queue[currentIndex];
+  const w = vocab[idx];
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('rateBtns').style.display = 'none';
+  document.getElementById('cardNum').textContent = '#' + (idx + 1);
+  document.getElementById('cardNumB').textContent = '#' + (idx + 1);
+  document.getElementById('cardCat').textContent = w.cat;
+  document.getElementById('cardPron').textContent = '/' + w.pr + '/';
+  if (mode === 'word') {
+    document.getElementById('frontText').textContent = w.es;
+    document.getElementById('backEs').textContent = w.es;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-es">' + w.exEs + '</div><div class="ex-ja">' + w.exJa + '</div>';
+  } else {
+    document.getElementById('frontText').textContent = w.exEs;
+    document.getElementById('cardPron').textContent = '';
+    document.getElementById('backEs').textContent = w.exEs;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-ja">' + w.exJa + '</div>';
+  }
+  const p = progress[idx];
+  document.getElementById('bookmarkBtn').textContent = (p && p.bookmark) ? '★' : '☆';
+  updateStats();
+  speakWord();
+}
+
+function flipCard() { if (!isFlipped) { isFlipped = true; document.getElementById('card').classList.add('flipped'); document.getElementById('rateBtns').style.display = 'flex'; } }
+
+function rateWord(difficulty) {
+  const idx = queue[currentIndex];
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].lastReview = today;
+  const intervals = { easy: 30, good: 7, hard: 1 };
+  progress[idx].nextReview = addDays(today, intervals[difficulty]);
+  progress[idx].difficulty = difficulty;
+  if (difficulty === 'hard') retryCount++;
+  saveProgress();
+  currentIndex++;
+  showCard();
+}
+
+function updateStats() {
+  document.getElementById('statSkip').textContent = skipCount;
+  document.getElementById('statRetry').textContent = retryCount;
+  document.getElementById('statRemain').textContent = Math.max(0, queue.length - currentIndex);
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('headerStat').textContent = learned + ' / 500 語習得';
+}
+
+function speakWord(e) {
+  if(e) e.stopPropagation();
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  const w = vocab[idx];
+  const text = mode === 'word' ? w.es : w.exEs;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES';
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
+
+function toggleBookmark() {
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].bookmark = !progress[idx].bookmark;
+  document.getElementById('bookmarkBtn').textContent = progress[idx].bookmark ? '★' : '☆';
+  saveProgress();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => { t.classList.toggle('active', (m === 'word' && i === 0) || (m === 'sentence' && i === 1)); });
+  showCard();
+}
+
+function showDone() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const ds = document.getElementById('doneScreen');
+  ds.classList.add('show');
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('doneMsg').innerHTML = '今日のセッション完了！<br>習得済み: <strong>' + learned + ' / 500 語</strong>';
+}
+
+function restartSession() {
+  document.getElementById('cardArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('doneScreen').classList.remove('show');
+  skipCount = 0; retryCount = 0;
+  buildQueue();
+  currentIndex = 0;
+  showCard();
+}
+
+buildQueue();
+showCard();
+  </script>
+</body>
+</html>

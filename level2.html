@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レベル2 - スペイン語単語帳</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f8f8f8;color:#333;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    header{background:#e0a800;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+    .back-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .header-info{flex:1}
+    .header-info h1{font-size:15px;font-weight:700}
+    .header-info p{font-size:11px;opacity:0.85;margin-top:1px}
+    .bookmark-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px}
+    .tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0}
+    .tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:#999;border:none;background:none;cursor:pointer;transition:color 0.2s}
+    .tab.active{color:#e0a800;border-bottom:2px solid #e0a800;margin-bottom:-2px}
+    .card-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px 8px;gap:12px;perspective:1000px}
+    .card-wrapper{width:100%;max-width:400px;height:260px;position:relative}
+    .card{width:100%;height:100%;position:absolute;transform-style:preserve-3d;transition:transform 0.5s;border-radius:18px}
+    .card.flipped{transform:rotateY(180deg)}
+    .card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+    .card-front{background:#fff;border:2px solid #f0f0f0}
+    .card-back{background:linear-gradient(135deg,#e0a800,#ffc400);color:#333;transform:rotateY(180deg)}
+    .card-num{font-size:11px;color:#bbb;margin-bottom:8px;align-self:flex-start}
+    .card-back .card-num{color:rgba(0,0,0,0.4)}
+    .card-cat{font-size:11px;color:#aaa;margin-bottom:10px}
+    .card-back .card-cat{color:rgba(0,0,0,0.5)}
+    .card-es{font-size:32px;font-weight:800;color:#e0a800;text-align:center;line-height:1.2}
+    .card-back .card-es{color:#333;font-size:22px;margin-bottom:8px}
+    .card-pron{font-size:13px;color:#888;margin-top:6px;font-style:italic}
+    .tap-btn{margin-top:16px;background:#f5f5f5;border:2px solid #e8e8e8;border-radius:50px;padding:9px 24px;font-size:14px;color:#999;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s}
+    .tap-btn:active{background:#eee;transform:scale(0.96)}
+    .card-ja{font-size:26px;font-weight:700;text-align:center;margin-bottom:12px;line-height:1.3}
+    .card-ex{text-align:center;font-size:13px;line-height:1.6}
+    .card-ex .ex-es{font-weight:600;font-style:italic}
+    .card-ex .ex-ja{font-size:12px;opacity:0.75;margin-top:4px}
+    .audio-btn{position:absolute;top:12px;right:12px;background:#c60b1e;border:none;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);color:#fff}
+    .controls{padding:12px 16px;background:#fff;border-top:1px solid #f0f0f0}
+    .rate-btns{display:flex;gap:8px;margin-bottom:10px}
+    .rate-btn{flex:1;padding:12px 8px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.1s}
+    .rate-btn:active{transform:scale(0.97)}
+    .btn-easy{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,0.35)}
+    .btn-good{background:linear-gradient(135deg,#0277BD,#0288D1);color:#fff;box-shadow:0 3px 10px rgba(2,119,189,0.35)}
+    .btn-hard{background:linear-gradient(135deg,#01579B,#0277BD);color:#fff;box-shadow:0 3px 10px rgba(1,87,155,0.35)}
+    .stats{display:flex;gap:12px;font-size:12px;color:#888;justify-content:center}
+    .stat span{font-weight:700;color:#333}
+    .done-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
+    .done-screen.show{display:flex}
+    .done-icon{font-size:60px;margin-bottom:16px}
+    .done-screen h2{font-size:22px;font-weight:800;color:#e0a800;margin-bottom:8px}
+    .done-screen p{color:#666;font-size:14px;line-height:1.6}
+    .done-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+    .done-btn{padding:12px 20px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+    .btn-home{background:#c60b1e;color:#fff}
+    .btn-restart{background:#1976D2;color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back-btn" onclick="location.href='index.html'">←</button>
+    <div class="header-info">
+      <h1>レベル 2 — 食事・買い物・移動・住居・身体</h1>
+      <p id="headerStat">読み込み中...</p>
+    </div>
+    <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()">☆</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('word')">📖 単語</button>
+    <button class="tab" onclick="setMode('sentence')">💬 例文</button>
+  </div>
+
+  <div class="card-area" id="cardArea">
+    <div class="card-wrapper">
+      <div class="card" id="card">
+        <div class="card-front">
+          <div class="card-num" id="cardNum">#1</div>
+          <div class="card-cat" id="cardCat"></div>
+          <div class="card-es" id="frontText" onclick="speakWord(event)">Loading...</div>
+          <div class="card-pron" id="cardPron"></div>
+          <button class="tap-btn" onclick="flipCard()">👆 答えを見る</button>
+        </div>
+        <div class="card-back">
+          <div class="card-num" id="cardNumB">#1</div>
+          <div class="card-es" id="backEs"></div>
+          <div class="card-ja" id="backJa"></div>
+          <div class="card-ex" id="backEx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="done-screen" id="doneScreen">
+    <div class="done-icon">🎉</div>
+    <h2>セッション完了！</h2>
+    <p id="doneMsg">本日の学習を終えました。<br>明日も続けましょう！</p>
+    <div class="done-btns">
+      <button class="done-btn btn-restart" onclick="restartSession()">🔄 もう一度</button>
+      <button class="done-btn btn-home" onclick="location.href='index.html'">🏠 メニューへ</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="rate-btns" id="rateBtns" style="display:none">
+      <button class="rate-btn btn-hard" onclick="rateWord('hard')">😓 Hard<br><small>1日後</small></button>
+      <button class="rate-btn btn-good" onclick="rateWord('good')">👍 Good<br><small>7日後</small></button>
+      <button class="rate-btn btn-easy" onclick="rateWord('easy')">⭐ Easy<br><small>30日後</small></button>
+    </div>
+    <div class="stats">
+      <div class="stat">スキップ: <span id="statSkip">0</span></div>
+      <div class="stat">もう一度: <span id="statRetry">0</span></div>
+      <div class="stat">残り: <span id="statRemain">0</span></div>
+    </div>
+  </div>
+
+  <script>
+const LEVEL_KEY = 'spanish_level2';
+
+const vocab = [
+  // 食事 (1-150)
+  {es:"agua",pr:"á·ɣwa",ja:"水",exEs:"Quiero un vaso de agua.",exJa:"水を一杯ください。",cat:"食事"},
+  {es:"leche",pr:"lé·che",ja:"牛乳",exEs:"Bebo leche cada mañana.",exJa:"毎朝牛乳を飲みます。",cat:"食事"},
+  {es:"zumo",pr:"θú·mo",ja:"ジュース",exEs:"Un zumo de naranja, por favor.",exJa:"オレンジジュースをください。",cat:"食事"},
+  {es:"café",pr:"ka·fé",ja:"コーヒー",exEs:"Me tomo un café con leche.",exJa:"カフェオレを飲みます。",cat:"食事"},
+  {es:"té",pr:"té",ja:"お茶",exEs:"¿Quieres té o café?",exJa:"お茶とコーヒー、どちらにしますか？",cat:"食事"},
+  {es:"vino",pr:"bí·no",ja:"ワイン",exEs:"Un vino tinto, por favor.",exJa:"赤ワインをください。",cat:"食事"},
+  {es:"cerveza",pr:"θer·bé·θa",ja:"ビール",exEs:"Una cerveza fría, por favor.",exJa:"冷たいビールをください。",cat:"食事"},
+  {es:"refresco",pr:"re·frés·ko",ja:"ソフトドリンク",exEs:"¿Tienes algún refresco?",exJa:"何かソフトドリンクはありますか？",cat:"食事"},
+  {es:"pan",pr:"pan",ja:"パン",exEs:"El pan está recién hecho.",exJa:"パンは焼きたてです。",cat:"食事"},
+  {es:"arroz",pr:"a·rróθ",ja:"ご飯・米",exEs:"Como arroz todos los días.",exJa:"毎日ご飯を食べます。",cat:"食事"},
+  {es:"pasta",pr:"pás·ta",ja:"パスタ",exEs:"La pasta italiana es deliciosa.",exJa:"イタリアのパスタはおいしいです。",cat:"食事"},
+  {es:"fideos",pr:"fi·dé·os",ja:"麺類",exEs:"Los fideos son baratos.",exJa:"麺類は安いです。",cat:"食事"},
+  {es:"carne",pr:"kár·ne",ja:"肉",exEs:"¿Comes carne o eres vegetariano?",exJa:"肉を食べますか、それともベジタリアンですか？",cat:"食事"},
+  {es:"pollo",pr:"pó·ʎo",ja:"鶏肉",exEs:"El pollo asado está muy bueno.",exJa:"ロースト チキンはとてもおいしいです。",cat:"食事"},
+  {es:"cerdo",pr:"θér·do",ja:"豚肉",exEs:"El jamón es de cerdo.",exJa:"ハムは豚肉です。",cat:"食事"},
+  {es:"ternera",pr:"ter·né·ra",ja:"牛肉・仔牛肉",exEs:"Un filete de ternera, por favor.",exJa:"牛フィレ肉をください。",cat:"食事"},
+  {es:"cordero",pr:"kor·dé·ro",ja:"羊肉",exEs:"El cordero asado es típico.",exJa:"ロースト ラムは定番料理です。",cat:"食事"},
+  {es:"pescado",pr:"pes·ká·do",ja:"魚",exEs:"Como pescado dos veces a la semana.",exJa:"週2回魚を食べます。",cat:"食事"},
+  {es:"marisco",pr:"ma·rís·ko",ja:"海鮮・貝類",exEs:"Los mariscos son frescos aquí.",exJa:"ここの海鮮は新鮮です。",cat:"食事"},
+  {es:"gambas",pr:"gám·bas",ja:"エビ",exEs:"Las gambas al ajillo son riquísimas.",exJa:"ガーリックエビはとてもおいしいです。",cat:"食事"},
+  {es:"cangrejo",pr:"kam·gré·xo",ja:"カニ",exEs:"El cangrejo de mar es caro.",exJa:"海のカニは高価です。",cat:"食事"},
+  {es:"pulpo",pr:"púl·po",ja:"タコ",exEs:"El pulpo a la gallega es famoso.",exJa:"ガリシア風タコ料理は有名です。",cat:"食事"},
+  {es:"calamar",pr:"ka·la·már",ja:"イカ",exEs:"Los calamares fritos están buenos.",exJa:"揚げイカはおいしいです。",cat:"食事"},
+  {es:"atún",pr:"a·tún",ja:"マグロ",exEs:"El atún fresco es delicioso.",exJa:"新鮮なマグロはおいしいです。",cat:"食事"},
+  {es:"salmón",pr:"sal·món",ja:"サーモン",exEs:"El salmón a la plancha es sano.",exJa:"グリルサーモンは健康的です。",cat:"食事"},
+  {es:"verdura",pr:"ber·dú·ra",ja:"野菜",exEs:"Come más verduras.",exJa:"もっと野菜を食べてください。",cat:"食事"},
+  {es:"ensalada",pr:"en·sa·lá·da",ja:"サラダ",exEs:"Pido una ensalada mixta.",exJa:"ミックスサラダを注文します。",cat:"食事"},
+  {es:"lechuga",pr:"le·chú·ɣa",ja:"レタス",exEs:"La lechuga está fresca.",exJa:"レタスは新鮮です。",cat:"食事"},
+  {es:"tomate",pr:"to·má·te",ja:"トマト",exEs:"Los tomates españoles son dulces.",exJa:"スペインのトマトは甘いです。",cat:"食事"},
+  {es:"cebolla",pr:"θe·bó·ʎa",ja:"玉ねぎ",exEs:"Sofría la cebolla.",exJa:"玉ねぎを炒めてください。",cat:"食事"},
+  {es:"ajo",pr:"á·xo",ja:"ニンニク",exEs:"El ajo le da sabor al plato.",exJa:"ニンニクが料理に風味を与えます。",cat:"食事"},
+  {es:"pimiento",pr:"pi·miém·to",ja:"ピーマン・パプリカ",exEs:"Los pimientos rojos son dulces.",exJa:"赤いパプリカは甘いです。",cat:"食事"},
+  {es:"zanahoria",pr:"θa·na·ó·ria",ja:"ニンジン",exEs:"Las zanahorias tienen vitamina A.",exJa:"ニンジンにはビタミンAが含まれます。",cat:"食事"},
+  {es:"patata",pr:"pa·tá·ta",ja:"ジャガイモ",exEs:"La tortilla de patatas es típica.",exJa:"スペイン風オムレツは定番料理です。",cat:"食事"},
+  {es:"brócoli",pr:"bró·ko·li",ja:"ブロッコリー",exEs:"El brócoli es muy nutritivo.",exJa:"ブロッコリーはとても栄養豊富です。",cat:"食事"},
+  {es:"espinacas",pr:"es·pi·ná·kas",ja:"ほうれん草",exEs:"Las espinacas tienen hierro.",exJa:"ほうれん草には鉄分が含まれます。",cat:"食事"},
+  {es:"champiñones",pr:"cham·pi·ɲó·nes",ja:"マッシュルーム",exEs:"Los champiñones al ajillo.",exJa:"ガーリックマッシュルーム。",cat:"食事"},
+  {es:"fruta",pr:"frú·ta",ja:"果物",exEs:"Come fruta todos los días.",exJa:"毎日果物を食べてください。",cat:"食事"},
+  {es:"manzana",pr:"man·θá·na",ja:"リンゴ",exEs:"Una manzana al día.",exJa:"1日1個リンゴを（食べると医者いらず）。",cat:"食事"},
+  {es:"naranja",pr:"na·rám·xa",ja:"オレンジ",exEs:"Las naranjas de Valencia son famosas.",exJa:"バレンシアのオレンジは有名です。",cat:"食事"},
+  {es:"plátano",pr:"plá·ta·no",ja:"バナナ",exEs:"El plátano tiene potasio.",exJa:"バナナにはカリウムが含まれます。",cat:"食事"},
+  {es:"uvas",pr:"ú·bas",ja:"ブドウ",exEs:"Las uvas españolas son dulces.",exJa:"スペインのブドウは甘いです。",cat:"食事"},
+  {es:"fresa",pr:"fré·sa",ja:"イチゴ",exEs:"Las fresas con nata son deliciosas.",exJa:"生クリームのイチゴはおいしいです。",cat:"食事"},
+  {es:"sandía",pr:"san·dí·a",ja:"スイカ",exEs:"La sandía refresca en verano.",exJa:"スイカは夏に涼しくてさっぱりします。",cat:"食事"},
+  {es:"melón",pr:"me·lón",ja:"メロン",exEs:"El melón con jamón es un aperitivo.",exJa:"ハムメロンはアペリティフです。",cat:"食事"},
+  {es:"piña",pr:"pí·ɲa",ja:"パイナップル",exEs:"La piña tropical es dulce.",exJa:"熱帯のパイナップルは甘いです。",cat:"食事"},
+  {es:"mango",pr:"mám·go",ja:"マンゴー",exEs:"El mango maduro está riquísimo.",exJa:"熟したマンゴーはとてもおいしいです。",cat:"食事"},
+  {es:"pera",pr:"pé·ra",ja:"洋梨",exEs:"La pera es jugosa.",exJa:"洋梨はジューシーです。",cat:"食事"},
+  {es:"melocotón",pr:"me·lo·ko·tón",ja:"桃",exEs:"Los melocotones son de verano.",exJa:"桃は夏の果物です。",cat:"食事"},
+  {es:"cereza",pr:"θe·ré·θa",ja:"チェリー",exEs:"Las cerezas están en temporada.",exJa:"チェリーは旬です。",cat:"食事"},
+  {es:"limón",pr:"li·món",ja:"レモン",exEs:"Un poco de limón mejora el sabor.",exJa:"少しのレモンが味を引き立てます。",cat:"食事"},
+  {es:"huevo",pr:"wé·bo",ja:"卵",exEs:"Dos huevos fritos, por favor.",exJa:"目玉焼き2個お願いします。",cat:"食事"},
+  {es:"queso",pr:"ké·so",ja:"チーズ",exEs:"España tiene muchos tipos de queso.",exJa:"スペインにはたくさんの種類のチーズがあります。",cat:"食事"},
+  {es:"mantequilla",pr:"man·te·kí·ʎa",ja:"バター",exEs:"Pon mantequilla en el pan.",exJa:"パンにバターを塗ってください。",cat:"食事"},
+  {es:"yogur",pr:"yo·gúr",ja:"ヨーグルト",exEs:"Tomo yogur de desayuno.",exJa:"朝食にヨーグルトを食べます。",cat:"食事"},
+  {es:"aceite",pr:"a·θéi·te",ja:"油",exEs:"El aceite de oliva es sano.",exJa:"オリーブオイルは健康的です。",cat:"食事"},
+  {es:"sal",pr:"sal",ja:"塩",exEs:"Añade sal al gusto.",exJa:"お好みで塩を加えてください。",cat:"食事"},
+  {es:"pimienta",pr:"pi·miém·ta",ja:"コショウ",exEs:"Pimienta negra recién molida.",exJa:"挽きたての黒コショウ。",cat:"食事"},
+  {es:"azúcar",pr:"a·θú·kar",ja:"砂糖",exEs:"¿Cuánto azúcar quieres?",exJa:"砂糖はどのくらい入れますか？",cat:"食事"},
+  {es:"harina",pr:"a·rí·na",ja:"小麦粉",exEs:"Necesito harina para el pastel.",exJa:"ケーキに小麦粉が必要です。",cat:"食事"},
+  {es:"legumbres",pr:"le·ɣúm·bres",ja:"豆類",exEs:"Las legumbres son muy nutritivas.",exJa:"豆類はとても栄養豊富です。",cat:"食事"},
+  {es:"sopa",pr:"só·pa",ja:"スープ",exEs:"Una sopa caliente en invierno.",exJa:"冬に温かいスープ。",cat:"食事"},
+  {es:"caldo",pr:"kál·do",ja:"ブイヨン・だし",exEs:"El caldo de pollo está bueno.",exJa:"チキンブイヨンはおいしいです。",cat:"食事"},
+  {es:"sandwich",pr:"sán·wich",ja:"サンドイッチ",exEs:"Un sandwich de jamón y queso.",exJa:"ハムとチーズのサンドイッチ。",cat:"食事"},
+  {es:"pizza",pr:"pí·θa",ja:"ピザ",exEs:"¿Pedimos pizza esta noche?",exJa:"今夜ピザを注文しませんか？",cat:"食事"},
+  {es:"hamburguesa",pr:"am·bur·ɣé·sa",ja:"ハンバーガー",exEs:"Una hamburguesa con patatas.",exJa:"フライドポテト付きのハンバーガー。",cat:"食事"},
+  {es:"paella",pr:"pa·é·ʎa",ja:"パエリャ",exEs:"La paella valenciana es famosa.",exJa:"バレンシアのパエリャは有名です。",cat:"食事"},
+  {es:"jamón",pr:"xa·món",ja:"ハム（生ハム）",exEs:"El jamón ibérico es el mejor.",exJa:"イベリコハムが最高です。",cat:"食事"},
+  {es:"chorizo",pr:"cho·rí·θo",ja:"チョリソー",exEs:"El chorizo pica mucho.",exJa:"チョリソーはとても辛いです。",cat:"食事"},
+  {es:"desayuno",pr:"de·sa·yú·no",ja:"朝食",exEs:"El desayuno es la comida más importante.",exJa:"朝食は最も重要な食事です。",cat:"食事"},
+  {es:"almuerzo",pr:"al·mwér·θo",ja:"昼食",exEs:"El almuerzo es a las dos.",exJa:"昼食は2時です。",cat:"食事"},
+  {es:"cena",pr:"θé·na",ja:"夕食",exEs:"¿A qué hora es la cena?",exJa:"夕食は何時ですか？",cat:"食事"},
+  {es:"merienda",pr:"me·riém·da",ja:"おやつ",exEs:"Los niños meriendan a las cinco.",exJa:"子どもたちは5時においやつを食べます。",cat:"食事"},
+  {es:"postre",pr:"pós·tre",ja:"デザート",exEs:"¿Qué hay de postre?",exJa:"デザートは何ですか？",cat:"食事"},
+  {es:"helado",pr:"e·lá·do",ja:"アイスクリーム",exEs:"Dos bolas de helado de chocolate.",exJa:"チョコレートアイスを2スクープ。",cat:"食事"},
+  {es:"pastel",pr:"pas·tél",ja:"ケーキ",exEs:"Un pastel de cumpleaños.",exJa:"誕生日ケーキ。",cat:"食事"},
+  {es:"galleta",pr:"ɣa·ʎé·ta",ja:"クッキー",exEs:"Las galletas de mantequilla.",exJa:"バタークッキー。",cat:"食事"},
+  {es:"chocolate",pr:"cho·ko·lá·te",ja:"チョコレート",exEs:"Me encanta el chocolate negro.",exJa:"ダークチョコレートが大好きです。",cat:"食事"},
+  {es:"miel",pr:"miél",ja:"蜂蜜",exEs:"Miel en el yogur es delicioso.",exJa:"ヨーグルトに蜂蜜はおいしいです。",cat:"食事"},
+  {es:"mermelada",pr:"mer·me·lá·da",ja:"ジャム",exEs:"Mermelada de fresa casera.",exJa:"手作りイチゴジャム。",cat:"食事"},
+  {es:"cuchara",pr:"ku·chá·ra",ja:"スプーン",exEs:"Necesito una cuchara.",exJa:"スプーンが必要です。",cat:"食事"},
+  {es:"tenedor",pr:"te·ne·dór",ja:"フォーク",exEs:"Dame un tenedor, por favor.",exJa:"フォークをください。",cat:"食事"},
+  {es:"cuchillo",pr:"ku·chí·ʎo",ja:"ナイフ",exEs:"El cuchillo está afilado.",exJa:"ナイフは鋭い。",cat:"食事"},
+  {es:"plato",pr:"plá·to",ja:"皿",exEs:"Los platos están sucios.",exJa:"皿が汚れています。",cat:"食事"},
+  {es:"taza",pr:"tá·θa",ja:"カップ",exEs:"Una taza de café, por favor.",exJa:"コーヒーカップ1杯ください。",cat:"食事"},
+  {es:"vaso",pr:"bá·so",ja:"グラス",exEs:"Un vaso de agua fría.",exJa:"冷たい水のグラス1杯。",cat:"食事"},
+  {es:"botella",pr:"bo·té·ʎa",ja:"ボトル",exEs:"Una botella de vino.",exJa:"ワインボトル1本。",cat:"食事"},
+  {es:"menú",pr:"me·nú",ja:"メニュー",exEs:"¿Me puede traer el menú?",exJa:"メニューを持ってきてもらえますか？",cat:"食事"},
+  {es:"cuenta",pr:"kwén·ta",ja:"会計",exEs:"La cuenta, por favor.",exJa:"お会計をお願いします。",cat:"食事"},
+  {es:"propina",pr:"pro·pí·na",ja:"チップ",exEs:"Deja una propina.",exJa:"チップを置いてください。",cat:"食事"},
+  {es:"restaurante",pr:"res·tau·rán·te",ja:"レストラン",exEs:"Reservé mesa en el restaurante.",exJa:"レストランに席を予約しました。",cat:"食事"},
+  {es:"receta",pr:"re·θé·ta",ja:"レシピ",exEs:"¿Tienes la receta de esto?",exJa:"これのレシピはありますか？",cat:"食事"},
+  {es:"ingrediente",pr:"in·gre·diém·te",ja:"材料・食材",exEs:"Los ingredientes son frescos.",exJa:"材料は新鮮です。",cat:"食事"},
+  {es:"hervir",pr:"er·bír",ja:"沸かす・茹でる",exEs:"Hierve el agua.",exJa:"お湯を沸かしてください。",cat:"食事"},
+  {es:"freír",pr:"fre·ír",ja:"揚げる",exEs:"Fríe las patatas.",exJa:"ジャガイモを揚げてください。",cat:"食事"},
+  {es:"asar",pr:"a·sár",ja:"焼く・ロースト",exEs:"Asa el pollo en el horno.",exJa:"チキンをオーブンで焼いてください。",cat:"食事"},
+  {es:"hornear",pr:"or·ne·ár",ja:"オーブンで焼く",exEs:"Hornea el pan a 180 grados.",exJa:"180度でパンを焼いてください。",cat:"食事"},
+  {es:"pelar",pr:"pe·lár",ja:"皮をむく",exEs:"Pela las patatas.",exJa:"ジャガイモの皮をむいてください。",cat:"食事"},
+  {es:"picar",pr:"pi·kár",ja:"刻む・辛い",exEs:"Pica la cebolla fina.",exJa:"玉ねぎを細かく刻んでください。",cat:"食事"},
+  {es:"sazonar",pr:"sa·θo·nár",ja:"味付けする",exEs:"Sazona con sal y pimienta.",exJa:"塩とコショウで味付けしてください。",cat:"食事"},
+  {es:"dulce",pr:"dúl·θe",ja:"甘い",exEs:"Este postre es muy dulce.",exJa:"このデザートはとても甘いです。",cat:"食事"},
+  {es:"salado",pr:"sa·lá·do",ja:"塩辛い",exEs:"El jamón es un poco salado.",exJa:"ハムは少し塩辛いです。",cat:"食事"},
+  {es:"amargo",pr:"a·már·ɣo",ja:"苦い",exEs:"El café sin azúcar es amargo.",exJa:"砂糖なしのコーヒーは苦いです。",cat:"食事"},
+  {es:"agrio",pr:"á·ɣrio",ja:"酸っぱい",exEs:"El limón es muy agrio.",exJa:"レモンはとても酸っぱいです。",cat:"食事"},
+  {es:"picante",pr:"pi·kán·te",ja:"辛い",exEs:"El chorizo está muy picante.",exJa:"チョリソーはとても辛いです。",cat:"食事"},
+  {es:"fresco",pr:"frés·ko",ja:"新鮮な",exEs:"El pescado está muy fresco.",exJa:"魚はとても新鮮です。",cat:"食事"},
+  {es:"caliente",pr:"ka·liém·te",ja:"熱い",exEs:"Cuidado, está caliente.",exJa:"気をつけて、熱いです。",cat:"食事"},
+  {es:"frío",pr:"frí·o",ja:"冷たい",exEs:"Me gusta el café frío.",exJa:"アイスコーヒーが好きです。",cat:"食事"},
+  {es:"delicioso",pr:"de·li·θió·so",ja:"とてもおいしい",exEs:"¡Está delicioso!",exJa:"とてもおいしいです！",cat:"食事"},
+  {es:"nutritivo",pr:"nu·tri·tí·bo",ja:"栄養のある",exEs:"La sopa es muy nutritiva.",exJa:"スープはとても栄養があります。",cat:"食事"},
+  {es:"vegetariano",pr:"be·xe·ta·riá·no",ja:"ベジタリアン",exEs:"Soy vegetariano.",exJa:"私はベジタリアンです。",cat:"食事"},
+  {es:"orgánico",pr:"or·ɣá·ni·ko",ja:"オーガニック",exEs:"Compro productos orgánicos.",exJa:"オーガニック製品を買います。",cat:"食事"},
+  {es:"alérgico",pr:"a·lér·xi·ko",ja:"アレルギーがある",exEs:"Soy alérgico a los mariscos.",exJa:"海鮮アレルギーです。",cat:"食事"},
+  {es:"calorías",pr:"ka·lo·rí·as",ja:"カロリー",exEs:"Este plato tiene muchas calorías.",exJa:"この料理はカロリーが高いです。",cat:"食事"},
+  {es:"sano",pr:"sá·no",ja:"健康的な",exEs:"Come comida sana.",exJa:"健康的な食事をしてください。",cat:"食事"},
+  {es:"probar",pr:"pro·bár",ja:"味見する・試す",exEs:"Prueba este vino.",exJa:"このワインを試してください。",cat:"食事"},
+  {es:"mezclar",pr:"mes·klár",ja:"混ぜる",exEs:"Mezcla bien los ingredientes.",exJa:"材料をよく混ぜてください。",cat:"食事"},
+  {es:"servir",pr:"ser·bír",ja:"サーブする・盛る",exEs:"Sirve la sopa caliente.",exJa:"温かいスープを盛り付けてください。",cat:"食事"},
+  {es:"cocido",pr:"ko·θí·do",ja:"煮た・茹でた",exEs:"El arroz está bien cocido.",exJa:"ご飯はよく炊けています。",cat:"食事"},
+  {es:"asado",pr:"a·sá·do",ja:"焼いた・ロースト",exEs:"El asado argentino es famoso.",exJa:"アルゼンチンのアサードは有名です。",cat:"食事"},
+  {es:"frito",pr:"frí·to",ja:"揚げた",exEs:"Pollo frito con especias.",exJa:"スパイスのフライドチキン。",cat:"食事"},
+  {es:"tostado",pr:"tos·tá·do",ja:"トーストした",exEs:"Pan tostado con mantequilla.",exJa:"バタートースト。",cat:"食事"},
+  {es:"sabroso",pr:"sa·bró·so",ja:"風味豊か・おいしい",exEs:"La sopa está muy sabrosa.",exJa:"スープはとても風味豊かです。",cat:"食事"},
+  {es:"vinagre",pr:"bi·ná·ɣre",ja:"酢",exEs:"El vinagre de jerez.",exJa:"シェリー酢。",cat:"食事"},
+  {es:"crema",pr:"kré·ma",ja:"クリーム",exEs:"Crema de champiñones.",exJa:"マッシュルームクリームスープ。",cat:"食事"},
+  {es:"especias",pr:"es·pé·θias",ja:"スパイス",exEs:"Le añado especias a la carne.",exJa:"肉にスパイスを加えます。",cat:"食事"},
+  {es:"aliño",pr:"a·lí·ɲo",ja:"ドレッシング",exEs:"¿Qué aliño quieres?",exJa:"ドレッシングは何にしますか？",cat:"食事"},
+  {es:"aperitivo",pr:"a·pe·ri·tí·bo",ja:"前菜・アペリティフ",exEs:"Tomamos un aperitivo.",exJa:"アペリティフを飲みます。",cat:"食事"},
+  {es:"tapa",pr:"tá·pa",ja:"タパス（小皿料理）",exEs:"Las tapas son típicas de España.",exJa:"タパスはスペインの定番です。",cat:"食事"},
+  {es:"plato principal",pr:"plá·to prin·θi·pál",ja:"メインディッシュ",exEs:"¿Cuál es el plato principal?",exJa:"メインディッシュは何ですか？",cat:"食事"},
+  {es:"menú del día",pr:"me·nú del dí·a",ja:"本日のランチセット",exEs:"El menú del día cuesta doce euros.",exJa:"本日のランチセットは12ユーロです。",cat:"食事"},
+  {es:"sin gluten",pr:"sin ɣlu·tén",ja:"グルテンフリー",exEs:"¿Tenéis opciones sin gluten?",exJa:"グルテンフリーのメニューはありますか？",cat:"食事"},
+  // 買い物 (151-250)
+  {es:"tienda",pr:"tiém·da",ja:"店",exEs:"La tienda cierra a las ocho.",exJa:"お店は8時に閉まります。",cat:"買い物"},
+  {es:"supermercado",pr:"su·per·mer·ká·do",ja:"スーパーマーケット",exEs:"Voy al supermercado cada semana.",exJa:"毎週スーパーマーケットに行きます。",cat:"買い物"},
+  {es:"mercado",pr:"mer·ká·do",ja:"市場",exEs:"El mercado abre los sábados.",exJa:"市場は土曜日に開きます。",cat:"買い物"},
+  {es:"centro comercial",pr:"θén·tro ko·mer·θiál",ja:"ショッピングモール",exEs:"El centro comercial tiene muchas tiendas.",exJa:"ショッピングモールにはたくさんの店があります。",cat:"買い物"},
+  {es:"farmacia",pr:"far·má·θia",ja:"薬局",exEs:"¿Dónde hay una farmacia?",exJa:"薬局はどこにありますか？",cat:"買い物"},
+  {es:"panadería",pr:"pa·na·de·rí·a",ja:"パン屋",exEs:"La panadería huele muy bien.",exJa:"パン屋はとてもいい匂いがします。",cat:"買い物"},
+  {es:"precio",pr:"pré·θio",ja:"値段",exEs:"¿Cuál es el precio?",exJa:"値段はいくらですか？",cat:"買い物"},
+  {es:"dinero",pr:"di·né·ro",ja:"お金",exEs:"No tengo dinero.",exJa:"お金がありません。",cat:"買い物"},
+  {es:"efectivo",pr:"e·fek·tí·bo",ja:"現金",exEs:"Pago en efectivo.",exJa:"現金で支払います。",cat:"買い物"},
+  {es:"tarjeta",pr:"tar·xé·ta",ja:"カード",exEs:"¿Aceptan tarjeta de crédito?",exJa:"クレジットカードは使えますか？",cat:"買い物"},
+  {es:"recibo",pr:"re·θí·bo",ja:"レシート",exEs:"¿Me da el recibo?",exJa:"レシートをもらえますか？",cat:"買い物"},
+  {es:"descuento",pr:"des·kwén·to",ja:"割引",exEs:"¿Hay algún descuento?",exJa:"何か割引はありますか？",cat:"買い物"},
+  {es:"oferta",pr:"o·fér·ta",ja:"セール・特価",exEs:"Está en oferta.",exJa:"セール中です。",cat:"買い物"},
+  {es:"barato",pr:"ba·rá·to",ja:"安い",exEs:"Aquí todo es barato.",exJa:"ここはすべて安いです。",cat:"買い物"},
+  {es:"caro",pr:"ká·ro",ja:"高い（値段）",exEs:"Es demasiado caro.",exJa:"高すぎます。",cat:"買い物"},
+  {es:"ganga",pr:"gám·ga",ja:"お買い得・掘り出し物",exEs:"¡Es una ganga!",exJa:"お買い得です！",cat:"買い物"},
+  {es:"talla",pr:"tá·ʎa",ja:"サイズ（服）",exEs:"¿Qué talla usas?",exJa:"サイズは何ですか？",cat:"買い物"},
+  {es:"marca",pr:"már·ka",ja:"ブランド",exEs:"¿Qué marca prefieres?",exJa:"どのブランドが好きですか？",cat:"買い物"},
+  {es:"calidad",pr:"ka·li·dád",ja:"品質",exEs:"La calidad es excelente.",exJa:"品質は素晴らしいです。",cat:"買い物"},
+  {es:"garantía",pr:"ɣa·ran·tí·a",ja:"保証",exEs:"Tiene dos años de garantía.",exJa:"2年間の保証があります。",cat:"買い物"},
+  {es:"devolver",pr:"de·bol·bér",ja:"返品する",exEs:"Quiero devolver esto.",exJa:"これを返品したいです。",cat:"買い物"},
+  {es:"cambiar",pr:"kam·biár",ja:"交換する",exEs:"¿Puedo cambiar la talla?",exJa:"サイズを交換できますか？",cat:"買い物"},
+  {es:"probador",pr:"pro·ba·dór",ja:"試着室",exEs:"El probador está al fondo.",exJa:"試着室は奥にあります。",cat:"買い物"},
+  {es:"caja",pr:"ká·xa",ja:"レジ",exEs:"Paga en la caja.",exJa:"レジで支払ってください。",cat:"買い物"},
+  {es:"bolsa",pr:"ból·sa",ja:"袋・バッグ",exEs:"¿Le pongo en una bolsa?",exJa:"袋に入れましょうか？",cat:"買い物"},
+  {es:"agotado",pr:"a·ɣo·tá·do",ja:"在庫切れ",exEs:"Lo siento, está agotado.",exJa:"申し訳ありませんが、在庫切れです。",cat:"買い物"},
+  {es:"disponible",pr:"dis·po·ní·ble",ja:"入手可能",exEs:"¿Está disponible?",exJa:"入手可能ですか？",cat:"買い物"},
+  {es:"pedido",pr:"pe·dí·do",ja:"注文",exEs:"Mi pedido llegó tarde.",exJa:"注文が遅れました。",cat:"買い物"},
+  {es:"entrega",pr:"en·tré·ɣa",ja:"配達",exEs:"La entrega es gratis.",exJa:"配達は無料です。",cat:"買い物"},
+  {es:"impuesto",pr:"im·pwés·to",ja:"税金",exEs:"El precio incluye impuestos.",exJa:"価格に税金が含まれています。",cat:"買い物"},
+  {es:"billete",pr:"bi·ʎé·te",ja:"紙幣・チケット",exEs:"Tengo un billete de cien euros.",exJa:"100ユーロ札があります。",cat:"買い物"},
+  {es:"moneda",pr:"mo·né·da",ja:"硬貨・通貨",exEs:"¿Tienes monedas sueltas?",exJa:"小銭はありますか？",cat:"買い物"},
+  {es:"cambio",pr:"kám·bio",ja:"お釣り",exEs:"Quédese con el cambio.",exJa:"お釣りはけっこうです。",cat:"買い物"},
+  {es:"banco",pr:"bám·ko",ja:"銀行",exEs:"El banco abre a las nueve.",exJa:"銀行は9時に開きます。",cat:"買い物"},
+  {es:"cajero automático",pr:"ka·xé·ro",ja:"ATM",exEs:"¿Dónde hay un cajero automático?",exJa:"ATMはどこにありますか？",cat:"買い物"},
+  {es:"ropa",pr:"ró·pa",ja:"服・衣類",exEs:"Compro ropa en las rebajas.",exJa:"セールで服を買います。",cat:"買い物"},
+  {es:"zapatos",pr:"θa·pá·tos",ja:"靴",exEs:"Estos zapatos son cómodos.",exJa:"この靴は履きやすいです。",cat:"買い物"},
+  {es:"camisa",pr:"ka·mí·sa",ja:"シャツ",exEs:"Una camisa azul de manga larga.",exJa:"長袖の青いシャツ。",cat:"買い物"},
+  {es:"pantalón",pr:"pan·ta·lón",ja:"ズボン",exEs:"Este pantalón me queda bien.",exJa:"このズボンはよく合っています。",cat:"買い物"},
+  {es:"vestido",pr:"bes·tí·do",ja:"ドレス・ワンピース",exEs:"Busco un vestido de fiesta.",exJa:"パーティー用のドレスを探しています。",cat:"買い物"},
+  {es:"falda",pr:"fál·da",ja:"スカート",exEs:"Una falda larga de verano.",exJa:"夏用のロングスカート。",cat:"買い物"},
+  {es:"chaqueta",pr:"cha·ké·ta",ja:"ジャケット",exEs:"La chaqueta de cuero.",exJa:"革のジャケット。",cat:"買い物"},
+  {es:"abrigo",pr:"a·brí·ɣo",ja:"コート",exEs:"Necesito un abrigo de invierno.",exJa:"冬用のコートが必要です。",cat:"買い物"},
+  {es:"calcetines",pr:"kal·θe·tí·nes",ja:"靴下",exEs:"Calcetines de algodón.",exJa:"綿の靴下。",cat:"買い物"},
+  {es:"cinturón",pr:"θin·tu·rón",ja:"ベルト",exEs:"Un cinturón de cuero negro.",exJa:"黒い革のベルト。",cat:"買い物"},
+  {es:"sombrero",pr:"som·bré·ro",ja:"帽子",exEs:"Un sombrero para el sol.",exJa:"日よけの帽子。",cat:"買い物"},
+  {es:"bolso",pr:"ból·so",ja:"ハンドバッグ",exEs:"El bolso de piel es caro.",exJa:"革のハンドバッグは高価です。",cat:"買い物"},
+  {es:"gafas",pr:"ɣá·fas",ja:"めがね",exEs:"Necesito gafas nuevas.",exJa:"新しいめがねが必要です。",cat:"買い物"},
+  {es:"reloj",pr:"re·lóx",ja:"時計",exEs:"Un reloj de pulsera.",exJa:"腕時計。",cat:"買い物"},
+  {es:"joyería",pr:"xo·ye·rí·a",ja:"宝石店・ジュエリー",exEs:"La joyería está en el centro.",exJa:"宝石店は中心街にあります。",cat:"買い物"},
+  // 移動 (251-350)
+  {es:"coche",pr:"kó·che",ja:"車",exEs:"Voy en coche al trabajo.",exJa:"車で仕事に行きます。",cat:"移動"},
+  {es:"autobús",pr:"au·to·bús",ja:"バス",exEs:"Tomo el autobús.",exJa:"バスに乗ります。",cat:"移動"},
+  {es:"metro",pr:"mé·tro",ja:"地下鉄",exEs:"El metro es rápido.",exJa:"地下鉄は速いです。",cat:"移動"},
+  {es:"tren",pr:"tren",ja:"電車・列車",exEs:"El tren llega a las tres.",exJa:"電車は3時に着きます。",cat:"移動"},
+  {es:"avión",pr:"a·bión",ja:"飛行機",exEs:"El avión despega a las doce.",exJa:"飛行機は12時に離陸します。",cat:"移動"},
+  {es:"barco",pr:"bár·ko",ja:"船",exEs:"Viajamos en barco.",exJa:"船で旅行します。",cat:"移動"},
+  {es:"taxi",pr:"ták·si",ja:"タクシー",exEs:"Llama un taxi.",exJa:"タクシーを呼んでください。",cat:"移動"},
+  {es:"bicicleta",pr:"bi·θi·klé·ta",ja:"自転車",exEs:"Voy en bicicleta al trabajo.",exJa:"自転車で仕事に行きます。",cat:"移動"},
+  {es:"moto",pr:"mó·to",ja:"バイク・オートバイ",exEs:"La moto es más rápida.",exJa:"バイクの方が速いです。",cat:"移動"},
+  {es:"a pie",pr:"a pié",ja:"徒歩",exEs:"Voy a pie.",exJa:"徒歩で行きます。",cat:"移動"},
+  {es:"aeropuerto",pr:"a·e·ro·pwér·to",ja:"空港",exEs:"El aeropuerto está lejos.",exJa:"空港は遠いです。",cat:"移動"},
+  {es:"estación",pr:"es·ta·θión",ja:"駅",exEs:"La estación está cerca.",exJa:"駅は近いです。",cat:"移動"},
+  {es:"parada",pr:"pa·rá·da",ja:"バス停・停留所",exEs:"La parada está al final.",exJa:"バス停は突き当たりにあります。",cat:"移動"},
+  {es:"puerto",pr:"pwér·to",ja:"港",exEs:"El barco está en el puerto.",exJa:"船は港にあります。",cat:"移動"},
+  {es:"andén",pr:"an·dén",ja:"ホーム（プラットフォーム）",exEs:"El tren llega al andén tres.",exJa:"電車は3番ホームに来ます。",cat:"移動"},
+  {es:"vuelo",pr:"bwé·lo",ja:"フライト",exEs:"Mi vuelo es a las ocho.",exJa:"フライトは8時です。",cat:"移動"},
+  {es:"billete",pr:"bi·ʎé·te",ja:"切符・チケット",exEs:"Compra el billete online.",exJa:"オンラインで切符を買ってください。",cat:"移動"},
+  {es:"reserva",pr:"re·sér·ba",ja:"予約",exEs:"Tengo una reserva.",exJa:"予約があります。",cat:"移動"},
+  {es:"asiento",pr:"a·siém·to",ja:"座席",exEs:"Mi asiento es el doce A.",exJa:"私の席は12Aです。",cat:"移動"},
+  {es:"llegada",pr:"ʎe·ɣá·da",ja:"到着",exEs:"¿A qué hora es la llegada?",exJa:"到着は何時ですか？",cat:"移動"},
+  {es:"salida",pr:"sa·lí·da",ja:"出発・出口",exEs:"La salida es a las nueve.",exJa:"出発は9時です。",cat:"移動"},
+  {es:"retraso",pr:"re·trá·so",ja:"遅延",exEs:"El vuelo tiene retraso.",exJa:"フライトが遅延しています。",cat:"移動"},
+  {es:"cancelación",pr:"kan·θe·la·θión",ja:"キャンセル",exEs:"La cancelación del vuelo.",exJa:"フライトのキャンセル。",cat:"移動"},
+  {es:"equipaje",pr:"e·ki·pá·xe",ja:"手荷物",exEs:"Mi equipaje es pesado.",exJa:"荷物が重いです。",cat:"移動"},
+  {es:"maleta",pr:"ma·lé·ta",ja:"スーツケース",exEs:"Lleva una maleta grande.",exJa:"大きなスーツケースを持っています。",cat:"移動"},
+  {es:"mochila",pr:"mo·chí·la",ja:"リュックサック",exEs:"Viaja con mochila.",exJa:"リュックで旅行します。",cat:"移動"},
+  {es:"aduana",pr:"a·dwá·na",ja:"税関",exEs:"Pasa por la aduana.",exJa:"税関を通ってください。",cat:"移動"},
+  {es:"pasaporte",pr:"pa·sa·pór·te",ja:"パスポート",exEs:"¿Tiene su pasaporte?",exJa:"パスポートをお持ちですか？",cat:"移動"},
+  {es:"visa",pr:"bí·sa",ja:"ビザ",exEs:"Necesita visa para entrar.",exJa:"入国にはビザが必要です。",cat:"移動"},
+  {es:"directo",pr:"di·rék·to",ja:"直行の",exEs:"Un vuelo directo a Tokio.",exJa:"東京への直行便。",cat:"移動"},
+  {es:"ida y vuelta",pr:"í·da i bwél·ta",ja:"往復",exEs:"Un billete de ida y vuelta.",exJa:"往復チケット。",cat:"移動"},
+  {es:"tráfico",pr:"trá·fi·ko",ja:"交通・渋滞",exEs:"Hay mucho tráfico.",exJa:"渋滞がひどいです。",cat:"移動"},
+  {es:"autopista",pr:"au·to·pís·ta",ja:"高速道路",exEs:"Toma la autopista.",exJa:"高速道路に乗ってください。",cat:"移動"},
+  {es:"carretera",pr:"ka·rre·té·ra",ja:"道路",exEs:"La carretera está cerrada.",exJa:"道路が閉鎖されています。",cat:"移動"},
+  {es:"semáforo",pr:"se·má·fo·ro",ja:"信号",exEs:"Para en el semáforo.",exJa:"信号で止まってください。",cat:"移動"},
+  {es:"cruce",pr:"krú·θe",ja:"交差点",exEs:"Gira en el cruce.",exJa:"交差点で曲がってください。",cat:"移動"},
+  {es:"puente",pr:"pwém·te",ja:"橋",exEs:"Cruza el puente.",exJa:"橋を渡ってください。",cat:"移動"},
+  {es:"gasolinera",pr:"ɣa·so·li·né·ra",ja:"ガソリンスタンド",exEs:"Para en la gasolinera.",exJa:"ガソリンスタンドで止まってください。",cat:"移動"},
+  {es:"aparcar",pr:"a·par·kár",ja:"駐車する",exEs:"¿Dónde puedo aparcar?",exJa:"どこに駐車できますか？",cat:"移動"},
+  {es:"norte",pr:"nór·te",ja:"北",exEs:"El norte está frío.",exJa:"北は寒いです。",cat:"移動"},
+  {es:"sur",pr:"sur",ja:"南",exEs:"El sur tiene buen clima.",exJa:"南は気候がいいです。",cat:"移動"},
+  {es:"este",pr:"és·te",ja:"東",exEs:"El sol sale por el este.",exJa:"太陽は東から昇ります。",cat:"移動"},
+  {es:"oeste",pr:"o·és·te",ja:"西",exEs:"El sol se pone por el oeste.",exJa:"太陽は西に沈みます。",cat:"移動"},
+  {es:"derecha",pr:"de·ré·cha",ja:"右",exEs:"Gira a la derecha.",exJa:"右に曲がってください。",cat:"移動"},
+  {es:"izquierda",pr:"iθ·kiér·da",ja:"左",exEs:"Gira a la izquierda.",exJa:"左に曲がってください。",cat:"移動"},
+  {es:"recto",pr:"rék·to",ja:"まっすぐ",exEs:"Sigue recto.",exJa:"まっすぐ進んでください。",cat:"移動"},
+  {es:"mapa",pr:"má·pa",ja:"地図",exEs:"Consulta el mapa.",exJa:"地図を確認してください。",cat:"移動"},
+  {es:"distancia",pr:"dis·tán·θia",ja:"距離",exEs:"¿Cuál es la distancia?",exJa:"距離はどのくらいですか？",cat:"移動"},
+  {es:"hotel",pr:"o·tél",ja:"ホテル",exEs:"Reservé un hotel.",exJa:"ホテルを予約しました。",cat:"移動"},
+  {es:"check-in",pr:"chék·in",ja:"チェックイン",exEs:"El check-in es a las dos.",exJa:"チェックインは2時です。",cat:"移動"},
+  // 住居 (351-430)
+  {es:"casa",pr:"ká·sa",ja:"家",exEs:"Mi casa es pequeña pero bonita.",exJa:"家は小さいですがきれいです。",cat:"住居"},
+  {es:"piso",pr:"pí·so",ja:"アパート・フロア",exEs:"Vivo en un piso en el centro.",exJa:"中心街のアパートに住んでいます。",cat:"住居"},
+  {es:"edificio",pr:"e·di·fí·θio",ja:"建物・ビル",exEs:"El edificio tiene veinte plantas.",exJa:"建物は20階建てです。",cat:"住居"},
+  {es:"habitación",pr:"a·bi·ta·θión",ja:"部屋",exEs:"La habitación está ordenada.",exJa:"部屋は整理されています。",cat:"住居"},
+  {es:"dormitorio",pr:"dor·mi·tó·rio",ja:"寝室",exEs:"El dormitorio es grande.",exJa:"寝室は広いです。",cat:"住居"},
+  {es:"sala de estar",pr:"sá·la de es·tár",ja:"リビングルーム",exEs:"La sala de estar es cómoda.",exJa:"リビングは居心地がいいです。",cat:"住居"},
+  {es:"cocina",pr:"ko·θí·na",ja:"台所・キッチン",exEs:"La cocina está equipada.",exJa:"キッチンは設備が整っています。",cat:"住居"},
+  {es:"baño",pr:"bá·ɲo",ja:"バスルーム",exEs:"El baño está limpio.",exJa:"バスルームはきれいです。",cat:"住居"},
+  {es:"comedor",pr:"ko·me·dór",ja:"ダイニング",exEs:"Comemos en el comedor.",exJa:"ダイニングで食事します。",cat:"住居"},
+  {es:"garaje",pr:"ɣa·rá·xe",ja:"ガレージ",exEs:"El coche está en el garaje.",exJa:"車はガレージにあります。",cat:"住居"},
+  {es:"jardín",pr:"xar·dín",ja:"庭",exEs:"El jardín tiene muchas flores.",exJa:"庭にはたくさんの花があります。",cat:"住居"},
+  {es:"terraza",pr:"te·rrá·θa",ja:"テラス",exEs:"Desayuno en la terraza.",exJa:"テラスで朝食を取ります。",cat:"住居"},
+  {es:"balcón",pr:"bal·kón",ja:"バルコニー",exEs:"El balcón tiene vistas al mar.",exJa:"バルコニーから海が見えます。",cat:"住居"},
+  {es:"sótano",pr:"só·ta·no",ja:"地下室",exEs:"El sótano es oscuro.",exJa:"地下室は暗いです。",cat:"住居"},
+  {es:"escalera",pr:"es·ka·lé·ra",ja:"階段",exEs:"Sube por la escalera.",exJa:"階段で上がってください。",cat:"住居"},
+  {es:"ascensor",pr:"as·θen·sór",ja:"エレベーター",exEs:"El ascensor está averiado.",exJa:"エレベーターが故障しています。",cat:"住居"},
+  {es:"ventana",pr:"ben·tá·na",ja:"窓",exEs:"Abre la ventana.",exJa:"窓を開けてください。",cat:"住居"},
+  {es:"puerta",pr:"pwér·ta",ja:"ドア",exEs:"Cierra la puerta.",exJa:"ドアを閉めてください。",cat:"住居"},
+  {es:"suelo",pr:"swé·lo",ja:"床",exEs:"El suelo es de madera.",exJa:"床は木製です。",cat:"住居"},
+  {es:"techo",pr:"té·cho",ja:"天井",exEs:"El techo es alto.",exJa:"天井が高いです。",cat:"住居"},
+  {es:"pared",pr:"pa·réd",ja:"壁",exEs:"Las paredes son blancas.",exJa:"壁は白いです。",cat:"住居"},
+  {es:"mueble",pr:"mwé·ble",ja:"家具",exEs:"Compramos muebles nuevos.",exJa:"新しい家具を買いました。",cat:"住居"},
+  {es:"cama",pr:"ká·ma",ja:"ベッド",exEs:"La cama es muy cómoda.",exJa:"ベッドはとても快適です。",cat:"住居"},
+  {es:"sofá",pr:"so·fá",ja:"ソファ",exEs:"Me siento en el sofá.",exJa:"ソファに座ります。",cat:"住居"},
+  {es:"mesa",pr:"mé·sa",ja:"テーブル",exEs:"Pon los platos en la mesa.",exJa:"皿をテーブルに置いてください。",cat:"住居"},
+  {es:"silla",pr:"sí·ʎa",ja:"椅子",exEs:"Siéntate en la silla.",exJa:"椅子に座ってください。",cat:"住居"},
+  {es:"armario",pr:"ar·má·rio",ja:"クローゼット・戸棚",exEs:"La ropa está en el armario.",exJa:"服はクローゼットにあります。",cat:"住居"},
+  {es:"estantería",pr:"es·tan·te·rí·a",ja:"本棚・棚",exEs:"Los libros en la estantería.",exJa:"本棚の本。",cat:"住居"},
+  {es:"escritorio",pr:"es·kri·tó·rio",ja:"デスク・机",exEs:"Trabajo en el escritorio.",exJa:"机で仕事します。",cat:"住居"},
+  {es:"lámpara",pr:"lám·pa·ra",ja:"ランプ・照明",exEs:"Enciende la lámpara.",exJa:"ランプを点けてください。",cat:"住居"},
+  {es:"televisión",pr:"te·le·bi·sión",ja:"テレビ",exEs:"Veo la televisión por la noche.",exJa:"夜にテレビを見ます。",cat:"住居"},
+  {es:"nevera",pr:"ne·bé·ra",ja:"冷蔵庫",exEs:"Pon la leche en la nevera.",exJa:"牛乳を冷蔵庫に入れてください。",cat:"住居"},
+  {es:"horno",pr:"ór·no",ja:"オーブン",exEs:"Precalienta el horno.",exJa:"オーブンを予熱してください。",cat:"住居"},
+  {es:"microondas",pr:"mi·kro·ón·das",ja:"電子レンジ",exEs:"Calienta en el microondas.",exJa:"電子レンジで温めてください。",cat:"住居"},
+  {es:"lavadora",pr:"la·ba·dó·ra",ja:"洗濯機",exEs:"Pon la ropa en la lavadora.",exJa:"服を洗濯機に入れてください。",cat:"住居"},
+  {es:"aire acondicionado",pr:"ái·re",ja:"エアコン",exEs:"Pon el aire acondicionado.",exJa:"エアコンをつけてください。",cat:"住居"},
+  {es:"calefacción",pr:"ka·le·fak·θión",ja:"暖房",exEs:"Sube la calefacción.",exJa:"暖房を上げてください。",cat:"住居"},
+  {es:"electricidad",pr:"e·lek·tri·θi·dád",ja:"電気",exEs:"Paga la factura de electricidad.",exJa:"電気料金を払ってください。",cat:"住居"},
+  {es:"llave",pr:"ʎá·be",ja:"鍵",exEs:"Tengo la llave.",exJa:"鍵を持っています。",cat:"住居"},
+  {es:"vecino",pr:"be·θí·no",ja:"隣人",exEs:"Mis vecinos son simpáticos.",exJa:"隣人はフレンドリーです。",cat:"住居"},
+  {es:"alquiler",pr:"al·ki·lér",ja:"家賃",exEs:"El alquiler es caro.",exJa:"家賃は高いです。",cat:"住居"},
+  {es:"mudarse",pr:"mu·dár·se",ja:"引っ越す",exEs:"Me mudo el mes que viene.",exJa:"来月引っ越します。",cat:"住居"},
+  {es:"barrio",pr:"bá·rrio",ja:"地区・近所",exEs:"El barrio es tranquilo.",exJa:"地区は静かです。",cat:"住居"},
+  {es:"ciudad",pr:"θiu·dád",ja:"都市",exEs:"Vivo en una ciudad grande.",exJa:"大都市に住んでいます。",cat:"住居"},
+  {es:"pueblo",pr:"pwé·blo",ja:"町・村",exEs:"Mi pueblo es pequeño.",exJa:"私の町は小さいです。",cat:"住居"},
+  {es:"dirección",pr:"di·rek·θión",ja:"住所",exEs:"¿Cuál es tu dirección?",exJa:"住所を教えてください。",cat:"住居"},
+  {es:"código postal",pr:"kó·di·ɣo",ja:"郵便番号",exEs:"¿Cuál es el código postal?",exJa:"郵便番号は何ですか？",cat:"住居"},
+  {es:"decorar",pr:"de·ko·rár",ja:"飾る・デコレーションする",exEs:"Decoran la casa.",exJa:"家を飾り付けます。",cat:"住居"},
+  {es:"reformar",pr:"re·for·már",ja:"リノベーションする",exEs:"Reforman el piso.",exJa:"アパートをリノベーションします。",cat:"住居"},
+  {es:"luminoso",pr:"lu·mi·nó·so",ja:"明るい",exEs:"El piso es muy luminoso.",exJa:"アパートはとても明るいです。",cat:"住居"},
+  {es:"amplio",pr:"ám·plio",ja:"広い",exEs:"La habitación es amplia.",exJa:"部屋は広いです。",cat:"住居"},
+  // 身体 (431-500)
+  {es:"cuerpo",pr:"kwér·po",ja:"体・身体",exEs:"Cuida tu cuerpo.",exJa:"体を大切にしてください。",cat:"身体"},
+  {es:"cabeza",pr:"ka·bé·θa",ja:"頭",exEs:"Me duele la cabeza.",exJa:"頭が痛いです。",cat:"身体"},
+  {es:"cara",pr:"ká·ra",ja:"顔",exEs:"Tienes una cara bonita.",exJa:"あなたはきれいな顔をしています。",cat:"身体"},
+  {es:"cabello",pr:"ka·bé·ʎo",ja:"髪",exEs:"Tiene el cabello largo.",exJa:"髪が長いです。",cat:"身体"},
+  {es:"ojo",pr:"ó·xo",ja:"目",exEs:"Tiene los ojos azules.",exJa:"青い目をしています。",cat:"身体"},
+  {es:"nariz",pr:"na·ríθ",ja:"鼻",exEs:"Suénate la nariz.",exJa:"鼻をかんでください。",cat:"身体"},
+  {es:"boca",pr:"bó·ka",ja:"口",exEs:"Abre la boca.",exJa:"口を開けてください。",cat:"身体"},
+  {es:"diente",pr:"diém·te",ja:"歯",exEs:"Lávate los dientes.",exJa:"歯を磨いてください。",cat:"身体"},
+  {es:"lengua",pr:"lém·gwa",ja:"舌・言語",exEs:"Saca la lengua.",exJa:"舌を出してください。",cat:"身体"},
+  {es:"oreja",pr:"o·ré·xa",ja:"耳",exEs:"Me duele la oreja.",exJa:"耳が痛いです。",cat:"身体"},
+  {es:"cuello",pr:"kwé·ʎo",ja:"首",exEs:"Me duele el cuello.",exJa:"首が痛いです。",cat:"身体"},
+  {es:"hombro",pr:"óm·bro",ja:"肩",exEs:"Me duele el hombro.",exJa:"肩が痛いです。",cat:"身体"},
+  {es:"brazo",pr:"brá·θo",ja:"腕",exEs:"Me rompí el brazo.",exJa:"腕を骨折しました。",cat:"身体"},
+  {es:"codo",pr:"kó·do",ja:"肘",exEs:"Dobla el codo.",exJa:"肘を曲げてください。",cat:"身体"},
+  {es:"mano",pr:"má·no",ja:"手",exEs:"Dame la mano.",exJa:"手を貸してください。",cat:"身体"},
+  {es:"dedo",pr:"dé·do",ja:"指",exEs:"Me corté el dedo.",exJa:"指を切りました。",cat:"身体"},
+  {es:"pecho",pr:"pé·cho",ja:"胸",exEs:"Me duele el pecho.",exJa:"胸が痛いです。",cat:"身体"},
+  {es:"espalda",pr:"es·pál·da",ja:"背中",exEs:"Tengo dolor de espalda.",exJa:"腰痛があります。",cat:"身体"},
+  {es:"barriga",pr:"ba·rrí·ɣa",ja:"お腹",exEs:"Me duele la barriga.",exJa:"お腹が痛いです。",cat:"身体"},
+  {es:"pierna",pr:"piér·na",ja:"足（ももからつま先）",exEs:"Me duele la pierna.",exJa:"足が痛いです。",cat:"身体"},
+  {es:"rodilla",pr:"ro·dí·ʎa",ja:"膝",exEs:"Me lesioné la rodilla.",exJa:"膝を負傷しました。",cat:"身体"},
+  {es:"tobillo",pr:"to·bí·ʎo",ja:"足首",exEs:"Me torcí el tobillo.",exJa:"足首を捻挫しました。",cat:"身体"},
+  {es:"pie",pr:"pié",ja:"足（足先）",exEs:"Me duele el pie.",exJa:"足が痛いです。",cat:"身体"},
+  {es:"piel",pr:"piél",ja:"皮膚・肌",exEs:"Cuida la piel.",exJa:"肌を大切にしてください。",cat:"身体"},
+  {es:"hueso",pr:"wé·so",ja:"骨",exEs:"Tengo los huesos débiles.",exJa:"骨が弱いです。",cat:"身体"},
+  {es:"músculo",pr:"mús·ku·lo",ja:"筋肉",exEs:"Tiene muchos músculos.",exJa:"筋肉がたくさんあります。",cat:"身体"},
+  {es:"corazón",pr:"ko·ra·θón",ja:"心臓",exEs:"Mi corazón late fuerte.",exJa:"心臓が強く鼓動しています。",cat:"身体"},
+  {es:"cerebro",pr:"θe·ré·bro",ja:"脳",exEs:"El cerebro es muy complejo.",exJa:"脳は非常に複雑です。",cat:"身体"},
+  {es:"dolor",pr:"do·lór",ja:"痛み",exEs:"Tengo mucho dolor.",exJa:"痛みがひどいです。",cat:"身体"},
+  {es:"fiebre",pr:"fiébr·e",ja:"熱（発熱）",exEs:"Tengo fiebre alta.",exJa:"高熱があります。",cat:"身体"},
+  {es:"tos",pr:"tos",ja:"咳",exEs:"Tengo mucha tos.",exJa:"咳がひどいです。",cat:"身体"},
+  {es:"resfriado",pr:"res·friá·do",ja:"風邪",exEs:"Tengo un resfriado.",exJa:"風邪をひいています。",cat:"身体"},
+  {es:"herida",pr:"e·rí·da",ja:"傷",exEs:"La herida está cicatrizando.",exJa:"傷が治ってきています。",cat:"身体"},
+  {es:"medicina",pr:"me·di·θí·na",ja:"薬",exEs:"Toma la medicina.",exJa:"薬を飲んでください。",cat:"身体"},
+  {es:"pastilla",pr:"pas·tí·ʎa",ja:"錠剤",exEs:"Toma una pastilla.",exJa:"錠剤を1錠飲んでください。",cat:"身体"},
+  {es:"médico",pr:"mé·di·ko",ja:"医者",exEs:"Voy al médico.",exJa:"医者に行きます。",cat:"身体"},
+  {es:"hospital",pr:"os·pi·tál",ja:"病院",exEs:"El hospital está cerca.",exJa:"病院は近いです。",cat:"身体"},
+  {es:"clínica",pr:"klí·ni·ka",ja:"クリニック",exEs:"Voy a la clínica.",exJa:"クリニックに行きます。",cat:"身体"},
+  {es:"enfermero",pr:"en·fer·mé·ro",ja:"看護師",exEs:"El enfermero es muy amable.",exJa:"看護師はとても親切です。",cat:"身体"},
+  {es:"receta",pr:"re·θé·ta",ja:"処方箋",exEs:"El médico me dio una receta.",exJa:"医者が処方箋を出してくれました。",cat:"身体"},
+  {es:"análisis",pr:"a·ná·li·sis",ja:"検査・分析",exEs:"Tengo un análisis de sangre.",exJa:"血液検査があります。",cat:"身体"},
+  {es:"operación",pr:"o·pe·ra·θión",ja:"手術",exEs:"La operación fue exitosa.",exJa:"手術は成功しました。",cat:"身体"},
+  {es:"embarazada",pr:"em·ba·ra·θá·da",ja:"妊娠している",exEs:"Está embarazada de seis meses.",exJa:"6ヶ月の妊婦です。",cat:"身体"},
+  {es:"saludable",pr:"sa·lu·dá·ble",ja:"健康な",exEs:"Lleva una vida saludable.",exJa:"健康的な生活を送っています。",cat:"身体"},
+  {es:"enfermo",pr:"en·fér·mo",ja:"病気の",exEs:"Está enfermo desde ayer.",exJa:"昨日から病気です。",cat:"身体"},
+  {es:"débil",pr:"dé·bil",ja:"弱い",exEs:"Se siente débil.",exJa:"弱く感じています。",cat:"身体"},
+  {es:"fuerte",pr:"fwér·te",ja:"強い",exEs:"Es una persona fuerte.",exJa:"強い人です。",cat:"身体"},
+  {es:"sano",pr:"sá·no",ja:"健康な",exEs:"Está muy sano.",exJa:"とても健康です。",cat:"身体"},
+  {es:"gripe",pr:"ɣrí·pe",ja:"インフルエンザ",exEs:"Tengo la gripe.",exJa:"インフルエンザにかかっています。",cat:"身体"},
+  {es:"alergia",pr:"a·lér·xia",ja:"アレルギー",exEs:"Tengo alergia al polen.",exJa:"花粉アレルギーがあります。",cat:"身体"},
+  {es:"urgencias",pr:"ur·xén·θias",ja:"救急・急患",exEs:"Lleva al niño a urgencias.",exJa:"子どもを救急に連れて行ってください。",cat:"身体"}
+];
+
+// ===== SHARED ENGINE (same as level1) =====
+let mode = 'word';
+let queue = [];
+let currentIndex = 0;
+let isFlipped = false;
+let skipCount = 0;
+let retryCount = 0;
+let progress = {};
+const today = new Date().toISOString().split('T')[0];
+
+function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+function loadProgress() { const raw = localStorage.getItem(LEVEL_KEY); progress = raw ? JSON.parse(raw) : {}; }
+function saveProgress() { localStorage.setItem(LEVEL_KEY, JSON.stringify(progress)); }
+
+function buildQueue() {
+  loadProgress();
+  const due = [], newWords = [];
+  vocab.forEach((w, i) => { const p = progress[i]; if (!p) newWords.push(i); else if (p.nextReview && p.nextReview <= today) due.push(i); });
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  queue = [...shuffle(due), ...shuffle(newWords)];
+}
+
+function showCard() {
+  if (queue.length === 0 || currentIndex >= queue.length) { showDone(); return; }
+  const idx = queue[currentIndex];
+  const w = vocab[idx];
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('rateBtns').style.display = 'none';
+  document.getElementById('cardNum').textContent = '#' + (idx + 1);
+  document.getElementById('cardNumB').textContent = '#' + (idx + 1);
+  document.getElementById('cardCat').textContent = w.cat;
+  document.getElementById('cardPron').textContent = '/' + w.pr + '/';
+  if (mode === 'word') {
+    document.getElementById('frontText').textContent = w.es;
+    document.getElementById('backEs').textContent = w.es;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-es">' + w.exEs + '</div><div class="ex-ja">' + w.exJa + '</div>';
+  } else {
+    document.getElementById('frontText').textContent = w.exEs;
+    document.getElementById('cardPron').textContent = '';
+    document.getElementById('backEs').textContent = w.exEs;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-ja">' + w.exJa + '</div>';
+  }
+  const p = progress[idx];
+  document.getElementById('bookmarkBtn').textContent = (p && p.bookmark) ? '★' : '☆';
+  updateStats();
+  speakWord();
+}
+
+function flipCard() { if (!isFlipped) { isFlipped = true; document.getElementById('card').classList.add('flipped'); document.getElementById('rateBtns').style.display = 'flex'; } }
+
+function rateWord(difficulty) {
+  const idx = queue[currentIndex];
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].lastReview = today;
+  const intervals = { easy: 30, good: 7, hard: 1 };
+  progress[idx].nextReview = addDays(today, intervals[difficulty]);
+  progress[idx].difficulty = difficulty;
+  if (difficulty === 'hard') retryCount++;
+  saveProgress();
+  currentIndex++;
+  showCard();
+}
+
+function updateStats() {
+  document.getElementById('statSkip').textContent = skipCount;
+  document.getElementById('statRetry').textContent = retryCount;
+  document.getElementById('statRemain').textContent = Math.max(0, queue.length - currentIndex);
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('headerStat').textContent = learned + ' / 500 語習得';
+}
+
+function speakWord(e) {
+  if(e) e.stopPropagation();
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  const w = vocab[idx];
+  const text = mode === 'word' ? w.es : w.exEs;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES';
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
+
+function toggleBookmark() {
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].bookmark = !progress[idx].bookmark;
+  document.getElementById('bookmarkBtn').textContent = progress[idx].bookmark ? '★' : '☆';
+  saveProgress();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => { t.classList.toggle('active', (m === 'word' && i === 0) || (m === 'sentence' && i === 1)); });
+  showCard();
+}
+
+function showDone() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const ds = document.getElementById('doneScreen');
+  ds.classList.add('show');
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('doneMsg').innerHTML = '今日のセッション完了！<br>習得済み: <strong>' + learned + ' / 500 語</strong><br>明日も続けましょう！';
+}
+
+function restartSession() {
+  document.getElementById('cardArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('doneScreen').classList.remove('show');
+  skipCount = 0; retryCount = 0;
+  buildQueue();
+  currentIndex = 0;
+  showCard();
+}
+
+buildQueue();
+showCard();
+  </script>
+</body>
+</html>

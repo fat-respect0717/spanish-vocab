@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スペイン語単語帳</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f8f8f8; color: #333; min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, #c60b1e 0%, #c60b1e 33%, #ffc400 33%, #ffc400 66%, #fff 66%);
+      padding: 30px 20px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    header .flag-stripe {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    header .flag-stripe span:nth-child(1) { background: #c60b1e; flex: 1; }
+    header .flag-stripe span:nth-child(2) { background: #ffc400; flex: 1.6; }
+    header .flag-stripe span:nth-child(3) { background: #c60b1e; flex: 1; }
+    header h1 { font-size: 28px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    header p { color: rgba(255,255,255,0.9); font-size: 14px; margin-top: 4px; }
+    .today-box {
+      background: #fff;
+      margin: 20px 16px 0;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .today-icon { font-size: 28px; }
+    .today-info h2 { font-size: 16px; color: #c60b1e; font-weight: 700; }
+    .today-info p { font-size: 14px; color: #666; margin-top: 2px; }
+    .total-due { font-size: 22px; font-weight: 800; color: #c60b1e; margin-left: auto; }
+    .levels { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .level-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-left: 5px solid #c60b1e;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .level-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .level-card:active { transform: translateY(0); }
+    .level-card:nth-child(2) { border-left-color: #ffc400; }
+    .level-card:nth-child(3) { border-left-color: #2196F3; }
+    .level-card:nth-child(4) { border-left-color: #4CAF50; }
+    .level-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .level-title { font-size: 16px; font-weight: 700; }
+    .level-badge {
+      background: #c60b1e;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+    .level-card:nth-child(2) .level-badge { background: #e0a800; }
+    .level-card:nth-child(3) .level-badge { background: #1976D2; }
+    .level-card:nth-child(4) .level-badge { background: #388E3C; }
+    .level-cats { font-size: 12px; color: #888; margin-bottom: 12px; }
+    .progress-wrap { background: #f0f0f0; border-radius: 20px; height: 8px; overflow: hidden; margin-bottom: 6px; }
+    .progress-bar { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #c60b1e, #ff6b6b); transition: width 0.5s; }
+    .level-card:nth-child(2) .progress-bar { background: linear-gradient(90deg, #ffc400, #ffe082); }
+    .level-card:nth-child(3) .progress-bar { background: linear-gradient(90deg, #2196F3, #64B5F6); }
+    .level-card:nth-child(4) .progress-bar { background: linear-gradient(90deg, #4CAF50, #81C784); }
+    .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #666; }
+    .due-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff3f3;
+      color: #c60b1e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 1px solid #ffd0d0;
+    }
+    .level-card:nth-child(2) .due-badge { background: #fffde7; color: #e0a800; border-color: #fff176; }
+    .level-card:nth-child(3) .due-badge { background: #e3f2fd; color: #1976D2; border-color: #90CAF9; }
+    .level-card:nth-child(4) .due-badge { background: #e8f5e9; color: #388E3C; border-color: #A5D6A7; }
+    footer { text-align: center; padding: 20px; font-size: 12px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="flag-stripe"><span></span><span></span><span></span></div>
+    <h1>🇪🇸 スペイン語単語帳</h1>
+    <p>Aprende español · スペイン語を学ぼう</p>
+  </header>
+
+  <div class="today-box">
+    <div class="today-icon">📅</div>
+    <div class="today-info">
+      <h2>今日の復習</h2>
+      <p id="todayDate">読み込み中...</p>
+    </div>
+    <div class="total-due" id="totalDue">0</div>
+  </div>
+
+  <div class="levels">
+    <a class="level-card" href="level1.html">
+      <div class="level-header">
+        <div class="level-title">レベル 1</div>
+        <div class="level-badge">初級</div>
+      </div>
+      <div class="level-cats">挨拶 · 数字 · 色 · 時間 · 基本動詞</div>
+      <div class="progress-wrap"><div class="progress-bar" id="bar1" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span id="prog1">0 / 500 語習得</span>
+        <span class="due-badge" id="due1">📋 0 語 復習</span>
+      </div>
+    </a>
+    <a class="level-card" href="level2.html">
+      <div class="level-header">
+        <div class="level-title">レベル 2</div>
+        <div class="level-badge">初中級</div>
+      </div>
+      <div class="level-cats">食事 · 買い物 · 移動 · 住居 · 身体</div>
+      <div class="progress-wrap"><div class="progress-bar" id="bar2" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span id="prog2">0 / 500 語習得</span>
+        <span class="due-badge" id="due2">📋 0 語 復習</span>
+      </div>
+    </a>
+    <a class="level-card" href="level3.html">
+      <div class="level-header">
+        <div class="level-title">レベル 3</div>
+        <div class="level-badge">中級</div>
+      </div>
+      <div class="level-cats">仕事 · 感情 · 天気 · 自然 · 趣味</div>
+      <div class="progress-wrap"><div class="progress-bar" id="bar3" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span id="prog3">0 / 500 語習得</span>
+        <span class="due-badge" id="due3">📋 0 語 復習</span>
+      </div>
+    </a>
+    <a class="level-card" href="level4.html">
+      <div class="level-header">
+        <div class="level-title">レベル 4</div>
+        <div class="level-badge">上級</div>
+      </div>
+      <div class="level-cats">ビジネス · 医療 · 行政 · スポーツ</div>
+      <div class="progress-wrap"><div class="progress-bar" id="bar4" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span id="prog4">0 / 500 語習得</span>
+        <span class="due-badge" id="due4">📋 0 語 復習</span>
+      </div>
+    </a>
+  </div>
+
+  <footer>エビングハウスの忘却曲線で効率的に学習</footer>
+
+  <script>
+    const today = new Date().toISOString().split('T')[0];
+    const d = new Date();
+    document.getElementById('todayDate').textContent =
+      d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日（' +
+      ['日','月','火','水','木','金','土'][d.getDay()] + '）';
+
+    let totalDue = 0;
+    for (let i = 1; i <= 4; i++) {
+      const raw = localStorage.getItem('spanish_level' + i);
+      const data = raw ? JSON.parse(raw) : {};
+      let learned = 0, due = 0;
+      Object.values(data).forEach(w => {
+        if (w.lastReview) learned++;
+        if (w.nextReview && w.nextReview <= today) due++;
+      });
+      const pct = Math.round(learned / 500 * 100);
+      document.getElementById('bar' + i).style.width = pct + '%';
+      document.getElementById('prog' + i).textContent = learned + ' / 500 語習得';
+      document.getElementById('due' + i).textContent = '📋 ' + due + ' 語 復習';
+      totalDue += due;
+    }
+    document.getElementById('totalDue').textContent = totalDue + '語';
+  </script>
+</body>
+</html>

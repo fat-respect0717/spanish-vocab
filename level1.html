@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レベル1 - スペイン語単語帳</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f8f8f8;color:#333;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    header{background:#c60b1e;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+    .back-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .header-info{flex:1}
+    .header-info h1{font-size:15px;font-weight:700}
+    .header-info p{font-size:11px;opacity:0.85;margin-top:1px}
+    .bookmark-btn{background:none;border:none;color:#ffc400;font-size:22px;cursor:pointer;padding:4px}
+    .tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0}
+    .tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:#999;border:none;background:none;cursor:pointer;transition:color 0.2s}
+    .tab.active{color:#c60b1e;border-bottom:2px solid #c60b1e;margin-bottom:-2px}
+    .card-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px 8px;gap:12px;perspective:1000px}
+    .card-wrapper{width:100%;max-width:400px;height:260px;position:relative}
+    .card{width:100%;height:100%;position:absolute;transform-style:preserve-3d;transition:transform 0.5s;border-radius:18px}
+    .card.flipped{transform:rotateY(180deg)}
+    .card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+    .card-front{background:#fff;border:2px solid #f0f0f0}
+    .card-back{background:linear-gradient(135deg,#c60b1e,#e53935);color:#fff;transform:rotateY(180deg)}
+    .card-num{font-size:11px;color:#bbb;margin-bottom:8px;align-self:flex-start}
+    .card-back .card-num{color:rgba(255,255,255,0.6)}
+    .card-cat{font-size:11px;color:#aaa;margin-bottom:10px}
+    .card-back .card-cat{color:rgba(255,255,255,0.7)}
+    .card-es{font-size:32px;font-weight:800;color:#c60b1e;text-align:center;line-height:1.2}
+    .card-back .card-es{color:#fff;font-size:22px;margin-bottom:8px}
+    .card-pron{font-size:13px;color:#888;margin-top:6px;font-style:italic}
+    .tap-btn{margin-top:16px;background:#f5f5f5;border:2px solid #e8e8e8;border-radius:50px;padding:9px 24px;font-size:14px;color:#999;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s}
+    .tap-btn:active{background:#eee;transform:scale(0.96)}
+    .card-ja{font-size:26px;font-weight:700;text-align:center;margin-bottom:12px;line-height:1.3}
+    .card-ex{text-align:center;font-size:13px;line-height:1.6;opacity:0.95}
+    .card-ex .ex-es{font-weight:600;font-style:italic}
+    .card-ex .ex-ja{font-size:12px;opacity:0.85;margin-top:4px}
+    .audio-btn{position:absolute;top:12px;right:12px;background:#ffc400;border:none;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+    .controls{padding:12px 16px;background:#fff;border-top:1px solid #f0f0f0}
+    .rate-btns{display:flex;gap:8px;margin-bottom:10px}
+    .rate-btn{flex:1;padding:12px 8px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.1s,box-shadow 0.1s}
+    .rate-btn:active{transform:scale(0.97)}
+    .btn-easy{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,0.35)}
+    .btn-good{background:linear-gradient(135deg,#0277BD,#0288D1);color:#fff;box-shadow:0 3px 10px rgba(2,119,189,0.35)}
+    .btn-hard{background:linear-gradient(135deg,#01579B,#0277BD);color:#fff;box-shadow:0 3px 10px rgba(1,87,155,0.35)}
+    .stats{display:flex;gap:12px;font-size:12px;color:#888;justify-content:center}
+    .stat span{font-weight:700;color:#333}
+    .done-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
+    .done-screen.show{display:flex}
+    .done-icon{font-size:60px;margin-bottom:16px}
+    .done-screen h2{font-size:22px;font-weight:800;color:#c60b1e;margin-bottom:8px}
+    .done-screen p{color:#666;font-size:14px;line-height:1.6}
+    .done-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+    .done-btn{padding:12px 20px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+    .btn-home{background:#c60b1e;color:#fff}
+    .btn-restart{background:#1976D2;color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back-btn" onclick="location.href='index.html'">←</button>
+    <div class="header-info">
+      <h1>レベル 1 — 挨拶・数字・色・時間・基本動詞</h1>
+      <p id="headerStat">読み込み中...</p>
+    </div>
+    <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()">☆</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('word')">📖 単語</button>
+    <button class="tab" onclick="setMode('sentence')">💬 例文</button>
+  </div>
+
+  <div class="card-area" id="cardArea">
+    <div class="card-wrapper">
+      <div class="card" id="card">
+        <div class="card-front">
+          <div class="card-num" id="cardNum">#1</div>
+          <div class="card-cat" id="cardCat"></div>
+          <div class="card-es" id="frontText" onclick="speakWord(event)">Loading...</div>
+          <div class="card-pron" id="cardPron"></div>
+          <button class="tap-btn" onclick="flipCard()">👆 答えを見る</button>
+        </div>
+        <div class="card-back">
+          <div class="card-num" id="cardNumB">#1</div>
+          <div class="card-es" id="backEs"></div>
+          <div class="card-ja" id="backJa"></div>
+          <div class="card-ex" id="backEx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="done-screen" id="doneScreen">
+    <div class="done-icon">🎉</div>
+    <h2>セッション完了！</h2>
+    <p id="doneMsg">本日の学習を終えました。<br>明日も続けましょう！</p>
+    <div class="done-btns">
+      <button class="done-btn btn-restart" onclick="restartSession()">🔄 もう一度</button>
+      <button class="done-btn btn-home" onclick="location.href='index.html'">🏠 メニューへ</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="rate-btns" id="rateBtns" style="display:none">
+      <button class="rate-btn btn-hard" onclick="rateWord('hard')">😓 Hard<br><small>1日後</small></button>
+      <button class="rate-btn btn-good" onclick="rateWord('good')">👍 Good<br><small>7日後</small></button>
+      <button class="rate-btn btn-easy" onclick="rateWord('easy')">⭐ Easy<br><small>30日後</small></button>
+    </div>
+    <div class="stats">
+      <div class="stat">スキップ: <span id="statSkip">0</span></div>
+      <div class="stat">もう一度: <span id="statRetry">0</span></div>
+      <div class="stat">残り: <span id="statRemain">0</span></div>
+    </div>
+  </div>
+
+  <script>
+const LEVEL_KEY = 'spanish_level1';
+
+const vocab = [
+  // 挨拶 (1-50)
+  {es:"hola",pr:"ó·la",ja:"こんにちは",exEs:"¡Hola! ¿Cómo estás?",exJa:"こんにちは！元気ですか？",cat:"挨拶"},
+  {es:"adiós",pr:"a·diós",ja:"さようなら",exEs:"¡Adiós! Hasta pronto.",exJa:"さようなら！またすぐに。",cat:"挨拶"},
+  {es:"hasta luego",pr:"ás·ta lwé·ɣo",ja:"またね",exEs:"Hasta luego, amigo.",exJa:"またね、友よ。",cat:"挨拶"},
+  {es:"hasta mañana",pr:"ás·ta ma·ɲá·na",ja:"また明日",exEs:"Hasta mañana. Buenas noches.",exJa:"また明日。おやすみなさい。",cat:"挨拶"},
+  {es:"hasta pronto",pr:"ás·ta próm·to",ja:"またすぐに",exEs:"Hasta pronto. Te veo mañana.",exJa:"またすぐに。明日会いましょう。",cat:"挨拶"},
+  {es:"buenos días",pr:"bwé·nos dí·as",ja:"おはようございます",exEs:"Buenos días. ¿Cómo amaneció?",exJa:"おはようございます。お目覚めはいかがですか？",cat:"挨拶"},
+  {es:"buenas tardes",pr:"bwé·nas tár·des",ja:"こんにちは（午後）",exEs:"Buenas tardes, señora.",exJa:"こんにちは、奥様。",cat:"挨拶"},
+  {es:"buenas noches",pr:"bwé·nas nó·ches",ja:"こんばんは／おやすみ",exEs:"Buenas noches. Que duermas bien.",exJa:"おやすみなさい。ゆっくり眠ってね。",cat:"挨拶"},
+  {es:"por favor",pr:"por fa·bór",ja:"お願いします",exEs:"Un café, por favor.",exJa:"コーヒーをひとつ、お願いします。",cat:"挨拶"},
+  {es:"gracias",pr:"grá·θias",ja:"ありがとう",exEs:"Muchas gracias por tu ayuda.",exJa:"助けてくれてどうもありがとう。",cat:"挨拶"},
+  {es:"muchas gracias",pr:"mú·chas grá·θias",ja:"どうもありがとうございます",exEs:"Muchas gracias, fue muy amable.",exJa:"どうもありがとうございます、大変親切でした。",cat:"挨拶"},
+  {es:"de nada",pr:"de ná·da",ja:"どういたしまして",exEs:"—Gracias. —De nada.",exJa:"「ありがとう」「どういたしまして」",cat:"挨拶"},
+  {es:"perdón",pr:"per·dón",ja:"すみません（謝罪）",exEs:"Perdón, no lo sabía.",exJa:"すみません、知りませんでした。",cat:"挨拶"},
+  {es:"disculpe",pr:"dis·kúl·pe",ja:"失礼します（呼びかけ）",exEs:"Disculpe, ¿dónde está el baño?",exJa:"すみません、トイレはどこですか？",cat:"挨拶"},
+  {es:"lo siento",pr:"lo siém·to",ja:"ごめんなさい",exEs:"Lo siento mucho.",exJa:"本当にごめんなさい。",cat:"挨拶"},
+  {es:"¿cómo estás?",pr:"kó·mo es·tás",ja:"元気ですか？",exEs:"¡Hola! ¿Cómo estás?",exJa:"こんにちは！元気ですか？",cat:"挨拶"},
+  {es:"estoy bien",pr:"es·tói biéɲ",ja:"元気です",exEs:"Estoy bien, gracias.",exJa:"元気です、ありがとう。",cat:"挨拶"},
+  {es:"¿y tú?",pr:"i tú",ja:"あなたは？",exEs:"—Bien. ¿Y tú?",exJa:"「元気です。あなたは？」",cat:"挨拶"},
+  {es:"mucho gusto",pr:"mú·cho ɣús·to",ja:"はじめまして",exEs:"Mucho gusto en conocerte.",exJa:"お会いできて光栄です。",cat:"挨拶"},
+  {es:"encantado",pr:"em·kan·tá·do",ja:"喜んで（男性形）",exEs:"Encantado de conocerle.",exJa:"お目にかかれて光栄です。",cat:"挨拶"},
+  {es:"bienvenido",pr:"bien·be·ní·do",ja:"ようこそ",exEs:"Bienvenido a España.",exJa:"スペインへようこそ。",cat:"挨拶"},
+  {es:"salud",pr:"sa·lúd",ja:"乾杯／お大事に",exEs:"¡Salud! Por los amigos.",exJa:"乾杯！友人たちのために。",cat:"挨拶"},
+  {es:"¿qué tal?",pr:"ke tál",ja:"どうですか？",exEs:"¿Qué tal te fue hoy?",exJa:"今日はどうでしたか？",cat:"挨拶"},
+  {es:"más o menos",pr:"más o mé·nos",ja:"まあまあ",exEs:"¿Cómo estás? Más o menos.",exJa:"「元気ですか？」「まあまあです。」",cat:"挨拶"},
+  {es:"regular",pr:"re·ɣu·lár",ja:"普通",exEs:"Estoy regular, no muy bien.",exJa:"普通です、あまり元気ではないです。",cat:"挨拶"},
+  {es:"muy bien",pr:"mui biéɲ",ja:"とても元気",exEs:"Estoy muy bien, ¡gracias!",exJa:"とても元気です、ありがとう！",cat:"挨拶"},
+  {es:"me llamo",pr:"me ʎá·mo",ja:"私の名前は〜です",exEs:"Me llamo Carlos.",exJa:"私の名前はカルロスです。",cat:"挨拶"},
+  {es:"¿cómo te llamas?",pr:"kó·mo te ʎá·mas",ja:"お名前は？",exEs:"¿Cómo te llamas?",exJa:"お名前は何ですか？",cat:"挨拶"},
+  {es:"¿de dónde eres?",pr:"de dón·de é·res",ja:"どこ出身ですか？",exEs:"¿De dónde eres?",exJa:"どこの出身ですか？",cat:"挨拶"},
+  {es:"soy de",pr:"soi de",ja:"〜出身です",exEs:"Soy de Japón.",exJa:"日本出身です。",cat:"挨拶"},
+  {es:"¿hablas español?",pr:"á·blas es·pa·ɲól",ja:"スペイン語を話せますか？",exEs:"¿Hablas español? Un poco.",exJa:"「スペイン語を話せますか？」「少しだけ。」",cat:"挨拶"},
+  {es:"un poco",pr:"un pó·ko",ja:"少し",exEs:"Hablo español un poco.",exJa:"スペイン語を少し話せます。",cat:"挨拶"},
+  {es:"no entiendo",pr:"no en·tiém·do",ja:"わかりません",exEs:"No entiendo. ¿Puede repetir?",exJa:"わかりません。繰り返してもらえますか？",cat:"挨拶"},
+  {es:"¿puede repetir?",pr:"pwé·de re·pe·tír",ja:"繰り返してください",exEs:"¿Puede repetir más despacio?",exJa:"もっとゆっくり繰り返してください。",cat:"挨拶"},
+  {es:"más despacio",pr:"más des·pá·θio",ja:"もっとゆっくり",exEs:"Habla más despacio, por favor.",exJa:"もっとゆっくり話してください。",cat:"挨拶"},
+  {es:"¿qué significa?",pr:"ke siɣ·ní·fi·ka",ja:"どういう意味ですか？",exEs:"¿Qué significa esta palabra?",exJa:"この単語はどういう意味ですか？",cat:"挨拶"},
+  {es:"no sé",pr:"no sé",ja:"わかりません／知りません",exEs:"No sé la respuesta.",exJa:"答えがわかりません。",cat:"挨拶"},
+  {es:"claro",pr:"klá·ro",ja:"もちろん",exEs:"¿Puedes ayudarme? Claro que sí.",exJa:"「手伝ってもらえますか？」「もちろん。」",cat:"挨拶"},
+  {es:"por supuesto",pr:"por su·pwés·to",ja:"もちろんです",exEs:"¿Vienes mañana? Por supuesto.",exJa:"「明日来ますか？」「もちろんです。」",cat:"挨拶"},
+  {es:"de acuerdo",pr:"de a·kwér·do",ja:"わかりました／同意します",exEs:"De acuerdo, lo haré.",exJa:"わかりました、やります。",cat:"挨拶"},
+  {es:"sí",pr:"sí",ja:"はい",exEs:"¿Te gusta el café? Sí, mucho.",exJa:"「コーヒーは好きですか？」「はい、とても。」",cat:"挨拶"},
+  {es:"no",pr:"no",ja:"いいえ",exEs:"No, gracias.",exJa:"いいえ、けっこうです。",cat:"挨拶"},
+  {es:"tal vez",pr:"tal béθ",ja:"たぶん",exEs:"Tal vez llueva mañana.",exJa:"明日は雨かもしれません。",cat:"挨拶"},
+  {es:"quizás",pr:"ki·θás",ja:"おそらく",exEs:"Quizás venga más tarde.",exJa:"おそらく後で来るでしょう。",cat:"挨拶"},
+  {es:"ojalá",pr:"o·xa·lá",ja:"〜であればいいのに",exEs:"Ojalá haga buen tiempo.",exJa:"天気がよければいいのに。",cat:"挨拶"},
+  {es:"felicitaciones",pr:"fe·li·θi·ta·θió·nes",ja:"おめでとうございます",exEs:"¡Felicitaciones por tu boda!",exJa:"結婚おめでとうございます！",cat:"挨拶"},
+  {es:"¡bravo!",pr:"brá·bo",ja:"ブラボー！",exEs:"¡Bravo! Fue una actuación perfecta.",exJa:"ブラボー！完璧な演技でした。",cat:"挨拶"},
+  {es:"¡viva!",pr:"bí·ba",ja:"万歳！",exEs:"¡Viva España!",exJa:"スペイン万歳！",cat:"挨拶"},
+  {es:"¿cómo se dice?",pr:"kó·mo se dí·θe",ja:"〜は何と言いますか？",exEs:"¿Cómo se dice 'hello' en español?",exJa:"「hello」はスペイン語で何と言いますか？",cat:"挨拶"},
+  {es:"¿qué hora es?",pr:"ke ó·ra es",ja:"何時ですか？",exEs:"Perdona, ¿qué hora es?",exJa:"すみません、何時ですか？",cat:"挨拶"},
+  // 数字 (51-130)
+  {es:"cero",pr:"θé·ro",ja:"0（ゼロ）",exEs:"El resultado es cero.",exJa:"結果はゼロです。",cat:"数字"},
+  {es:"uno",pr:"ú·no",ja:"1（一）",exEs:"Tengo un hermano.",exJa:"兄弟が一人います。",cat:"数字"},
+  {es:"dos",pr:"dos",ja:"2（二）",exEs:"Quiero dos entradas.",exJa:"チケットを2枚ください。",cat:"数字"},
+  {es:"tres",pr:"tres",ja:"3（三）",exEs:"Hay tres personas aquí.",exJa:"ここに3人います。",cat:"数字"},
+  {es:"cuatro",pr:"kwá·tro",ja:"4（四）",exEs:"Son las cuatro de la tarde.",exJa:"午後4時です。",cat:"数字"},
+  {es:"cinco",pr:"θím·ko",ja:"5（五）",exEs:"Hay cinco estudiantes.",exJa:"学生が5人います。",cat:"数字"},
+  {es:"seis",pr:"séis",ja:"6（六）",exEs:"Necesito seis huevos.",exJa:"卵が6個必要です。",cat:"数字"},
+  {es:"siete",pr:"sié·te",ja:"7（七）",exEs:"Hay siete días en la semana.",exJa:"1週間は7日あります。",cat:"数字"},
+  {es:"ocho",pr:"ó·cho",ja:"8（八）",exEs:"La reunión es a las ocho.",exJa:"会議は8時です。",cat:"数字"},
+  {es:"nueve",pr:"nwé·be",ja:"9（九）",exEs:"Son las nueve y media.",exJa:"9時半です。",cat:"数字"},
+  {es:"diez",pr:"diéθ",ja:"10（十）",exEs:"Cuento hasta diez.",exJa:"10まで数えます。",cat:"数字"},
+  {es:"once",pr:"ón·θe",ja:"11（十一）",exEs:"El tren llega a las once.",exJa:"電車は11時に来ます。",cat:"数字"},
+  {es:"doce",pr:"dó·θe",ja:"12（十二）",exEs:"Son las doce del mediodía.",exJa:"正午の12時です。",cat:"数字"},
+  {es:"trece",pr:"tré·θe",ja:"13（十三）",exEs:"Hay trece meses en el año bisiesto.",exJa:"うるう年には13ヶ月あります（慣用句）。",cat:"数字"},
+  {es:"catorce",pr:"ka·tór·θe",ja:"14（十四）",exEs:"Tengo catorce años.",exJa:"私は14歳です。",cat:"数字"},
+  {es:"quince",pr:"kím·θe",ja:"15（十五）",exEs:"Espera quince minutos.",exJa:"15分待ってください。",cat:"数字"},
+  {es:"dieciséis",pr:"die·θi·séis",ja:"16（十六）",exEs:"Tiene dieciséis años.",exJa:"彼は16歳です。",cat:"数字"},
+  {es:"diecisiete",pr:"die·θi·sié·te",ja:"17（十七）",exEs:"Hay diecisiete participantes.",exJa:"参加者が17人います。",cat:"数字"},
+  {es:"dieciocho",pr:"die·θió·cho",ja:"18（十八）",exEs:"Se puede votar a los dieciocho.",exJa:"18歳から投票できます。",cat:"数字"},
+  {es:"diecinueve",pr:"die·θi·nwé·be",ja:"19（十九）",exEs:"Hay diecinueve estudiantes.",exJa:"学生が19人います。",cat:"数字"},
+  {es:"veinte",pr:"béim·te",ja:"20（二十）",exEs:"Veinte euros, por favor.",exJa:"20ユーロお願いします。",cat:"数字"},
+  {es:"veintiuno",pr:"beim·tiú·no",ja:"21（二十一）",exEs:"Ella cumple veintiún años.",exJa:"彼女は21歳の誕生日を迎えます。",cat:"数字"},
+  {es:"treinta",pr:"tréim·ta",ja:"30（三十）",exEs:"Hay treinta días en septiembre.",exJa:"9月は30日あります。",cat:"数字"},
+  {es:"cuarenta",pr:"kwa·rém·ta",ja:"40（四十）",exEs:"Tiene cuarenta años.",exJa:"彼は40歳です。",cat:"数字"},
+  {es:"cincuenta",pr:"θim·kwém·ta",ja:"50（五十）",exEs:"Cuesta cincuenta euros.",exJa:"50ユーロかかります。",cat:"数字"},
+  {es:"sesenta",pr:"se·sém·ta",ja:"60（六十）",exEs:"Tiene sesenta empleados.",exJa:"60人の従業員がいます。",cat:"数字"},
+  {es:"setenta",pr:"se·tém·ta",ja:"70（七十）",exEs:"Mi abuela tiene setenta años.",exJa:"祖母は70歳です。",cat:"数字"},
+  {es:"ochenta",pr:"o·chém·ta",ja:"80（八十）",exEs:"La velocidad máxima es ochenta km/h.",exJa:"最高速度は時速80kmです。",cat:"数字"},
+  {es:"noventa",pr:"no·bém·ta",ja:"90（九十）",exEs:"Hay noventa y nueve problemas.",exJa:"99個の問題があります。",cat:"数字"},
+  {es:"cien",pr:"θiéɲ",ja:"100（百）",exEs:"Cien personas asistieron.",exJa:"100人が参加しました。",cat:"数字"},
+  {es:"mil",pr:"mil",ja:"1,000（千）",exEs:"Cuesta mil euros.",exJa:"1,000ユーロかかります。",cat:"数字"},
+  {es:"un millón",pr:"un mi·llón",ja:"1,000,000（百万）",exEs:"Ganó un millón de euros.",exJa:"100万ユーロを獲得しました。",cat:"数字"},
+  {es:"primero",pr:"pri·mé·ro",ja:"第1番目（1番）",exEs:"Llegué primero a la meta.",exJa:"ゴールに1番に着きました。",cat:"数字"},
+  {es:"segundo",pr:"se·ɣún·do",ja:"第2番目（2番）",exEs:"Es el segundo en la lista.",exJa:"リストの2番目です。",cat:"数字"},
+  {es:"tercero",pr:"ter·θé·ro",ja:"第3番目（3番）",exEs:"Vivo en el tercer piso.",exJa:"3階に住んでいます。",cat:"数字"},
+  {es:"medio",pr:"mé·dio",ja:"半分",exEs:"Dame medio kilo de queso.",exJa:"チーズを500g（半キロ）ください。",cat:"数字"},
+  {es:"docena",pr:"do·θé·na",ja:"ダース（12個）",exEs:"Una docena de huevos.",exJa:"卵1ダース。",cat:"数字"},
+  {es:"porcentaje",pr:"por·θen·tá·xe",ja:"パーセント（割合）",exEs:"El descuento es del veinte por ciento.",exJa:"割引は20パーセントです。",cat:"数字"},
+  {es:"suma",pr:"sú·ma",ja:"合計／足し算",exEs:"La suma es doscientos.",exJa:"合計は200です。",cat:"数字"},
+  {es:"resta",pr:"rés·ta",ja:"引き算",exEs:"Diez menos tres es siete.",exJa:"10引く3は7です。",cat:"数字"},
+  {es:"muchos",pr:"mú·chos",ja:"たくさんの",exEs:"Hay muchos turistas aquí.",exJa:"ここにたくさんの観光客がいます。",cat:"数字"},
+  {es:"pocos",pr:"pó·kos",ja:"少しの",exEs:"Quedan pocos asientos libres.",exJa:"空席が少しだけ残っています。",cat:"数字"},
+  {es:"algunos",pr:"al·ɣú·nos",ja:"いくつかの",exEs:"Algunos estudiantes no vinieron.",exJa:"いくつかの学生が来ませんでした。",cat:"数字"},
+  {es:"ninguno",pr:"nim·ɣú·no",ja:"一つもない",exEs:"No hay ningún problema.",exJa:"問題は何もありません。",cat:"数字"},
+  {es:"todo",pr:"tó·do",ja:"すべて",exEs:"Todo está listo.",exJa:"すべて準備ができています。",cat:"数字"},
+  {es:"varios",pr:"bá·rios",ja:"いくつかの",exEs:"Hay varios colores disponibles.",exJa:"いくつかの色が選べます。",cat:"数字"},
+  {es:"ambos",pr:"ám·bos",ja:"両方",exEs:"Ambos son correctos.",exJa:"両方とも正しいです。",cat:"数字"},
+  {es:"cada",pr:"ká·da",ja:"それぞれの",exEs:"Cada persona tiene su opinión.",exJa:"それぞれの人が自分の意見を持っています。",cat:"数字"},
+  {es:"único",pr:"ú·ni·ko",ja:"唯一の",exEs:"Es la única solución.",exJa:"それが唯一の解決策です。",cat:"数字"},
+  {es:"diferente",pr:"di·fe·rém·te",ja:"異なる",exEs:"Somos diferentes pero amigos.",exJa:"私たちは違うけれど友達です。",cat:"数字"},
+  {es:"igual",pr:"i·ɣwál",ja:"同じ／等しい",exEs:"El resultado es igual.",exJa:"結果は同じです。",cat:"数字"},
+  // 色 (131-155)
+  {es:"rojo",pr:"ró·xo",ja:"赤",exEs:"El tomate es rojo.",exJa:"トマトは赤いです。",cat:"色"},
+  {es:"azul",pr:"a·θúl",ja:"青",exEs:"El cielo es azul.",exJa:"空は青いです。",cat:"色"},
+  {es:"verde",pr:"bér·de",ja:"緑",exEs:"La hierba es verde.",exJa:"草は緑色です。",cat:"色"},
+  {es:"amarillo",pr:"a·ma·rí·ʎo",ja:"黄色",exEs:"El sol es amarillo.",exJa:"太陽は黄色いです。",cat:"色"},
+  {es:"negro",pr:"né·ɣro",ja:"黒",exEs:"El gato es negro.",exJa:"猫は黒いです。",cat:"色"},
+  {es:"blanco",pr:"blám·ko",ja:"白",exEs:"La nieve es blanca.",exJa:"雪は白いです。",cat:"色"},
+  {es:"naranja",pr:"na·rám·xa",ja:"オレンジ色",exEs:"Las naranjas son de color naranja.",exJa:"オレンジはオレンジ色をしています。",cat:"色"},
+  {es:"morado",pr:"mo·rá·do",ja:"紫",exEs:"Me gustan las flores moradas.",exJa:"紫の花が好きです。",cat:"色"},
+  {es:"violeta",pr:"bio·lé·ta",ja:"バイオレット",exEs:"La violeta tiene flores violeta.",exJa:"スミレはバイオレット色の花が咲きます。",cat:"色"},
+  {es:"rosa",pr:"ró·sa",ja:"ピンク",exEs:"Lleva una camisa rosa.",exJa:"ピンクのシャツを着ています。",cat:"色"},
+  {es:"marrón",pr:"ma·rrón",ja:"茶色",exEs:"El oso es marrón.",exJa:"クマは茶色です。",cat:"色"},
+  {es:"gris",pr:"ɣris",ja:"グレー",exEs:"El cielo está gris hoy.",exJa:"今日は空がグレーです。",cat:"色"},
+  {es:"beige",pr:"béix",ja:"ベージュ",exEs:"La pared es de color beige.",exJa:"壁はベージュ色です。",cat:"色"},
+  {es:"turquesa",pr:"tur·ké·sa",ja:"ターコイズ",exEs:"El mar tiene un color turquesa.",exJa:"海はターコイズ色をしています。",cat:"色"},
+  {es:"dorado",pr:"do·rá·do",ja:"金色",exEs:"El trofeo es dorado.",exJa:"トロフィーは金色です。",cat:"色"},
+  {es:"plateado",pr:"pla·teá·do",ja:"銀色",exEs:"Tiene el pelo plateado.",exJa:"銀色の髪をしています。",cat:"色"},
+  {es:"celeste",pr:"θe·lés·te",ja:"空色・水色",exEs:"Lleva una camisa celeste.",exJa:"水色のシャツを着ています。",cat:"色"},
+  {es:"azul marino",pr:"a·θúl ma·rí·no",ja:"紺色",exEs:"Su uniforme es azul marino.",exJa:"制服は紺色です。",cat:"色"},
+  {es:"rojo oscuro",pr:"ró·xo os·kú·ro",ja:"深紅",exEs:"Las rosas son de un rojo oscuro.",exJa:"バラは深紅色をしています。",cat:"色"},
+  {es:"verde claro",pr:"bér·de klá·ro",ja:"黄緑",exEs:"Las hojas nuevas son verde claro.",exJa:"新しい葉は黄緑色です。",cat:"色"},
+  {es:"crema",pr:"kré·ma",ja:"クリーム色",exEs:"Las paredes son crema.",exJa:"壁はクリーム色です。",cat:"色"},
+  {es:"transparente",pr:"trans·pa·rém·te",ja:"透明",exEs:"El agua es transparente.",exJa:"水は透明です。",cat:"色"},
+  {es:"brillante",pr:"bri·ʎám·te",ja:"輝く・艶やか",exEs:"Los zapatos están brillantes.",exJa:"靴がピカピカに輝いています。",cat:"色"},
+  {es:"oscuro",pr:"os·kú·ro",ja:"暗い色",exEs:"Prefiero los colores oscuros.",exJa:"暗い色が好きです。",cat:"色"},
+  {es:"claro",pr:"klá·ro",ja:"明るい色",exEs:"Lleva ropa de colores claros.",exJa:"明るい色の服を着ています。",cat:"色"},
+  // 時間 (156-250)
+  {es:"hora",pr:"ó·ra",ja:"時間",exEs:"¿A qué hora es la reunión?",exJa:"会議は何時ですか？",cat:"時間"},
+  {es:"minuto",pr:"mi·nú·to",ja:"分",exEs:"Espera un minuto.",exJa:"1分待ってください。",cat:"時間"},
+  {es:"segundo",pr:"se·ɣún·do",ja:"秒",exEs:"Tardó dos segundos.",exJa:"2秒かかりました。",cat:"時間"},
+  {es:"día",pr:"dí·a",ja:"日・1日",exEs:"Hoy es un buen día.",exJa:"今日はいい日です。",cat:"時間"},
+  {es:"semana",pr:"se·má·na",ja:"週",exEs:"La semana tiene siete días.",exJa:"1週間は7日あります。",cat:"時間"},
+  {es:"mes",pr:"mes",ja:"月",exEs:"Este mes es enero.",exJa:"今月は1月です。",cat:"時間"},
+  {es:"año",pr:"á·ɲo",ja:"年",exEs:"Este año es muy especial.",exJa:"今年はとても特別な年です。",cat:"時間"},
+  {es:"siglo",pr:"síɣ·lo",ja:"世紀",exEs:"Estamos en el siglo XXI.",exJa:"私たちは21世紀に生きています。",cat:"時間"},
+  {es:"momento",pr:"mo·mém·to",ja:"瞬間・今",exEs:"Espera un momento.",exJa:"ちょっと待ってください。",cat:"時間"},
+  {es:"ahora",pr:"a·ó·ra",ja:"今",exEs:"¿Qué estás haciendo ahora?",exJa:"今何をしていますか？",cat:"時間"},
+  {es:"hoy",pr:"ói",ja:"今日",exEs:"Hoy tengo mucho trabajo.",exJa:"今日は仕事がたくさんあります。",cat:"時間"},
+  {es:"ayer",pr:"a·yér",ja:"昨日",exEs:"Ayer fui al cine.",exJa:"昨日映画を見に行きました。",cat:"時間"},
+  {es:"mañana",pr:"ma·ɲá·na",ja:"明日・朝",exEs:"Nos vemos mañana.",exJa:"明日また会いましょう。",cat:"時間"},
+  {es:"anteayer",pr:"an·te·a·yér",ja:"一昨日",exEs:"Anteayer llovió mucho.",exJa:"一昨日は雨がたくさん降りました。",cat:"時間"},
+  {es:"pasado mañana",pr:"pa·sá·do ma·ɲá·na",ja:"明後日",exEs:"Llega pasado mañana.",exJa:"彼は明後日着きます。",cat:"時間"},
+  {es:"esta mañana",pr:"és·ta ma·ɲá·na",ja:"今朝",exEs:"Esta mañana tomé café.",exJa:"今朝コーヒーを飲みました。",cat:"時間"},
+  {es:"esta tarde",pr:"és·ta tár·de",ja:"今日の午後",exEs:"Esta tarde hay partido.",exJa:"今日の午後は試合があります。",cat:"時間"},
+  {es:"esta noche",pr:"és·ta nó·che",ja:"今夜",exEs:"Esta noche salimos a cenar.",exJa:"今夜は夕食に出かけます。",cat:"時間"},
+  {es:"la semana pasada",pr:"la se·má·na pa·sá·da",ja:"先週",exEs:"La semana pasada fui a Madrid.",exJa:"先週マドリードに行きました。",cat:"時間"},
+  {es:"la semana que viene",pr:"la se·má·na ke bié·ne",ja:"来週",exEs:"La semana que viene hay examen.",exJa:"来週は試験があります。",cat:"時間"},
+  {es:"lunes",pr:"lú·nes",ja:"月曜日",exEs:"El lunes empiezo el trabajo.",exJa:"月曜日に仕事を始めます。",cat:"時間"},
+  {es:"martes",pr:"már·tes",ja:"火曜日",exEs:"Los martes tengo clase.",exJa:"火曜日は授業があります。",cat:"時間"},
+  {es:"miércoles",pr:"miér·ko·les",ja:"水曜日",exEs:"El miércoles es el día del mercado.",exJa:"水曜日は市場の日です。",cat:"時間"},
+  {es:"jueves",pr:"xwé·bes",ja:"木曜日",exEs:"El jueves tenemos reunión.",exJa:"木曜日は会議があります。",cat:"時間"},
+  {es:"viernes",pr:"biér·nes",ja:"金曜日",exEs:"El viernes es el mejor día.",exJa:"金曜日が一番いい日です。",cat:"時間"},
+  {es:"sábado",pr:"sá·ba·do",ja:"土曜日",exEs:"Los sábados duermo hasta tarde.",exJa:"土曜日は遅くまで寝ます。",cat:"時間"},
+  {es:"domingo",pr:"do·mím·go",ja:"日曜日",exEs:"El domingo descansamos.",exJa:"日曜日は休みます。",cat:"時間"},
+  {es:"enero",pr:"e·né·ro",ja:"1月",exEs:"Enero es el primer mes del año.",exJa:"1月は年の最初の月です。",cat:"時間"},
+  {es:"febrero",pr:"fe·bré·ro",ja:"2月",exEs:"Febrero tiene veintiocho días.",exJa:"2月は28日あります。",cat:"時間"},
+  {es:"marzo",pr:"már·θo",ja:"3月",exEs:"En marzo llega la primavera.",exJa:"3月に春が来ます。",cat:"時間"},
+  {es:"abril",pr:"a·brίl",ja:"4月",exEs:"Abril es el mes de las lluvias.",exJa:"4月は雨の多い月です。",cat:"時間"},
+  {es:"mayo",pr:"má·yo",ja:"5月",exEs:"Mayo es un mes bonito.",exJa:"5月は素敵な月です。",cat:"時間"},
+  {es:"junio",pr:"xú·nio",ja:"6月",exEs:"En junio empieza el verano.",exJa:"6月に夏が始まります。",cat:"時間"},
+  {es:"julio",pr:"xú·lio",ja:"7月",exEs:"Julio es el mes más caluroso.",exJa:"7月が最も暑い月です。",cat:"時間"},
+  {es:"agosto",pr:"a·ɣós·to",ja:"8月",exEs:"En agosto voy de vacaciones.",exJa:"8月に休暇に行きます。",cat:"時間"},
+  {es:"septiembre",pr:"sep·tiém·bre",ja:"9月",exEs:"Septiembre es el mes de vuelta.",exJa:"9月は新学期の月です。",cat:"時間"},
+  {es:"octubre",pr:"ok·tú·bre",ja:"10月",exEs:"En octubre las hojas cambian de color.",exJa:"10月に葉の色が変わります。",cat:"時間"},
+  {es:"noviembre",pr:"no·biém·bre",ja:"11月",exEs:"Noviembre es un mes frío.",exJa:"11月は寒い月です。",cat:"時間"},
+  {es:"diciembre",pr:"di·θiém·bre",ja:"12月",exEs:"Diciembre es el mes de Navidad.",exJa:"12月はクリスマスの月です。",cat:"時間"},
+  {es:"primavera",pr:"pri·ma·bé·ra",ja:"春",exEs:"La primavera es mi estación favorita.",exJa:"春は私の好きな季節です。",cat:"時間"},
+  {es:"verano",pr:"be·rá·no",ja:"夏",exEs:"En verano hace mucho calor.",exJa:"夏はとても暑いです。",cat:"時間"},
+  {es:"otoño",pr:"o·tó·ɲo",ja:"秋",exEs:"En otoño las hojas son rojas.",exJa:"秋に葉が赤くなります。",cat:"時間"},
+  {es:"invierno",pr:"im·biér·no",ja:"冬",exEs:"El invierno es muy frío aquí.",exJa:"ここの冬はとても寒いです。",cat:"時間"},
+  {es:"amanecer",pr:"a·ma·ne·θér",ja:"夜明け・日の出",exEs:"Me levanto al amanecer.",exJa:"夜明けに起きます。",cat:"時間"},
+  {es:"mediodía",pr:"me·dio·dí·a",ja:"正午",exEs:"Comemos al mediodía.",exJa:"正午に食事をします。",cat:"時間"},
+  {es:"atardecer",pr:"a·tar·de·θér",ja:"夕暮れ・日没",exEs:"El atardecer es muy bonito.",exJa:"夕暮れはとてもきれいです。",cat:"時間"},
+  {es:"medianoche",pr:"me·dia·nó·che",ja:"真夜中",exEs:"Llegué a casa a medianoche.",exJa:"真夜中に家に帰りました。",cat:"時間"},
+  {es:"tarde",pr:"tár·de",ja:"午後・遅い",exEs:"Llega tarde siempre.",exJa:"いつも遅刻します。",cat:"時間"},
+  {es:"temprano",pr:"tem·prá·no",ja:"早く",exEs:"Me levanto temprano.",exJa:"早起きします。",cat:"時間"},
+  {es:"siempre",pr:"siém·pre",ja:"いつも",exEs:"Siempre como arroz.",exJa:"いつもご飯を食べます。",cat:"時間"},
+  {es:"nunca",pr:"núm·ka",ja:"決して〜ない",exEs:"Nunca llego tarde.",exJa:"決して遅刻しません。",cat:"時間"},
+  {es:"a veces",pr:"a bé·θes",ja:"時々",exEs:"A veces salgo a correr.",exJa:"時々走りに行きます。",cat:"時間"},
+  {es:"ya",pr:"ya",ja:"もう・すでに",exEs:"Ya termité el trabajo.",exJa:"仕事はもう終わりました。",cat:"時間"},
+  {es:"todavía",pr:"to·da·bí·a",ja:"まだ",exEs:"Todavía estoy estudiando.",exJa:"まだ勉強しています。",cat:"時間"},
+  {es:"antes",pr:"ám·tes",ja:"前に",exEs:"Antes de comer, lávate las manos.",exJa:"食べる前に手を洗いなさい。",cat:"時間"},
+  {es:"después",pr:"des·pwés",ja:"後に",exEs:"Después de clase voy al gym.",exJa:"授業の後ジムに行きます。",cat:"時間"},
+  {es:"durante",pr:"du·rám·te",ja:"〜の間",exEs:"No hables durante el examen.",exJa:"試験中は話さないでください。",cat:"時間"},
+  {es:"mientras",pr:"miém·tras",ja:"〜している間",exEs:"Escucho música mientras trabajo.",exJa:"仕事しながら音楽を聴きます。",cat:"時間"},
+  {es:"finalmente",pr:"fi·nal·mém·te",ja:"ついに",exEs:"Finalmente llegamos.",exJa:"ついに着きました。",cat:"時間"},
+  {es:"recientemente",pr:"re·θien·te·mém·te",ja:"最近",exEs:"Recientemente empecé yoga.",exJa:"最近ヨガを始めました。",cat:"時間"},
+  {es:"pronto",pr:"próm·to",ja:"すぐに",exEs:"Vuelvo pronto.",exJa:"すぐに戻ります。",cat:"時間"},
+  {es:"luego",pr:"lwé·ɣo",ja:"後で・それから",exEs:"Hablamos luego.",exJa:"後で話しましょう。",cat:"時間"},
+  {es:"entonces",pr:"en·tón·θes",ja:"そのとき・だから",exEs:"Entonces, ¿qué hacemos?",exJa:"では、どうしますか？",cat:"時間"},
+  {es:"fecha",pr:"fé·cha",ja:"日付",exEs:"¿Cuál es la fecha de hoy?",exJa:"今日の日付は何ですか？",cat:"時間"},
+  {es:"calendario",pr:"ka·len·dá·rio",ja:"カレンダー",exEs:"Mira el calendario.",exJa:"カレンダーを見てください。",cat:"時間"},
+  {es:"reloj",pr:"re·lóx",ja:"時計",exEs:"Mi reloj se paró.",exJa:"私の時計が止まりました。",cat:"時間"},
+  {es:"plazo",pr:"plá·θo",ja:"期限・締め切り",exEs:"El plazo es el viernes.",exJa:"締め切りは金曜日です。",cat:"時間"},
+  {es:"duración",pr:"du·ra·θión",ja:"持続時間",exEs:"La duración de la película es dos horas.",exJa:"映画の上映時間は2時間です。",cat:"時間"},
+  {es:"período",pr:"pe·rí·o·do",ja:"期間",exEs:"El período de prueba es un mes.",exJa:"試用期間は1ヶ月です。",cat:"時間"},
+  {es:"temporada",pr:"tem·po·rá·da",ja:"シーズン・季節",exEs:"La temporada de verano empieza en junio.",exJa:"夏のシーズンは6月から始まります。",cat:"時間"},
+  {es:"tarde",pr:"tár·de",ja:"遅い・遅く",exEs:"Es tarde, vamos a casa.",exJa:"遅いです、家に帰りましょう。",cat:"時間"},
+  // 基本動詞 (251-500)
+  {es:"ser",pr:"ser",ja:"〜である（本質）",exEs:"Soy estudiante.",exJa:"私は学生です。",cat:"基本動詞"},
+  {es:"estar",pr:"es·tár",ja:"〜にいる／〜の状態",exEs:"Estoy en casa.",exJa:"家にいます。",cat:"基本動詞"},
+  {es:"tener",pr:"te·nér",ja:"持っている",exEs:"Tengo dos gatos.",exJa:"猫を2匹飼っています。",cat:"基本動詞"},
+  {es:"hacer",pr:"a·θér",ja:"する・作る",exEs:"Hago la tarea cada día.",exJa:"毎日宿題をします。",cat:"基本動詞"},
+  {es:"ir",pr:"ir",ja:"行く",exEs:"Voy al trabajo en metro.",exJa:"地下鉄で仕事に行きます。",cat:"基本動詞"},
+  {es:"venir",pr:"be·nír",ja:"来る",exEs:"¿Vienes a la fiesta?",exJa:"パーティーに来ますか？",cat:"基本動詞"},
+  {es:"querer",pr:"ke·rér",ja:"欲しい・愛する",exEs:"Quiero aprender español.",exJa:"スペイン語を学びたいです。",cat:"基本動詞"},
+  {es:"poder",pr:"po·dér",ja:"できる・〜かもしれない",exEs:"¿Puedo abrir la ventana?",exJa:"窓を開けてもいいですか？",cat:"基本動詞"},
+  {es:"saber",pr:"sa·bér",ja:"知っている・できる",exEs:"¿Sabes cocinar?",exJa:"料理できますか？",cat:"基本動詞"},
+  {es:"conocer",pr:"ko·no·θér",ja:"知っている（人・場所）",exEs:"¿Conoces Madrid?",exJa:"マドリードを知っていますか？",cat:"基本動詞"},
+  {es:"hablar",pr:"a·blár",ja:"話す",exEs:"Hablo español y japonés.",exJa:"スペイン語と日本語を話します。",cat:"基本動詞"},
+  {es:"decir",pr:"de·θír",ja:"言う",exEs:"¿Qué dijiste?",exJa:"何と言いましたか？",cat:"基本動詞"},
+  {es:"ver",pr:"ber",ja:"見る",exEs:"Veo la televisión por la noche.",exJa:"夜テレビを見ます。",cat:"基本動詞"},
+  {es:"dar",pr:"dar",ja:"与える",exEs:"Te doy mi número de teléfono.",exJa:"電話番号を教えます。",cat:"基本動詞"},
+  {es:"poner",pr:"po·nér",ja:"置く・セットする",exEs:"Pon el libro en la mesa.",exJa:"本をテーブルに置いてください。",cat:"基本動詞"},
+  {es:"llegar",pr:"ʎe·ɣár",ja:"着く・到着する",exEs:"Llegaré a las tres.",exJa:"3時に着きます。",cat:"基本動詞"},
+  {es:"pasar",pr:"pa·sár",ja:"通る・起こる",exEs:"¿Qué pasó?",exJa:"何が起きましたか？",cat:"基本動詞"},
+  {es:"deber",pr:"de·bér",ja:"〜すべきだ",exEs:"Debes estudiar más.",exJa:"もっと勉強すべきです。",cat:"基本動詞"},
+  {es:"parecer",pr:"pa·re·θér",ja:"〜のように見える",exEs:"Parece cansado.",exJa:"疲れているように見えます。",cat:"基本動詞"},
+  {es:"creer",pr:"kre·ér",ja:"信じる・思う",exEs:"Creo que tienes razón.",exJa:"あなたが正しいと思います。",cat:"基本動詞"},
+  {es:"llevar",pr:"ʎe·bár",ja:"持っていく・着る",exEs:"Lleva una chaqueta roja.",exJa:"赤いジャケットを着ています。",cat:"基本動詞"},
+  {es:"dejar",pr:"de·xár",ja:"残す・やめる",exEs:"Deja la puerta abierta.",exJa:"ドアを開けたままにしてください。",cat:"基本動詞"},
+  {es:"seguir",pr:"se·ɣír",ja:"続ける・従う",exEs:"Sigue recto por esta calle.",exJa:"この道をまっすぐ進んでください。",cat:"基本動詞"},
+  {es:"encontrar",pr:"en·kon·trár",ja:"見つける",exEs:"Encontré mi libro.",exJa:"本を見つけました。",cat:"基本動詞"},
+  {es:"llamar",pr:"ʎa·már",ja:"呼ぶ・電話する",exEs:"Te llamo mañana.",exJa:"明日電話します。",cat:"基本動詞"},
+  {es:"volver",pr:"bol·bér",ja:"戻る",exEs:"Vuelvo en una hora.",exJa:"1時間で戻ります。",cat:"基本動詞"},
+  {es:"tomar",pr:"to·már",ja:"取る・飲む・乗る",exEs:"Toma este autobús.",exJa:"このバスに乗ってください。",cat:"基本動詞"},
+  {es:"sentir",pr:"sen·tír",ja:"感じる",exEs:"Siento mucho frío.",exJa:"とても寒く感じます。",cat:"基本動詞"},
+  {es:"vivir",pr:"bi·bír",ja:"生きる・住む",exEs:"Vivo en Tokio.",exJa:"東京に住んでいます。",cat:"基本動詞"},
+  {es:"trabajar",pr:"tra·ba·xár",ja:"働く",exEs:"Trabajo en una empresa.",exJa:"会社で働いています。",cat:"基本動詞"},
+  {es:"estudiar",pr:"es·tu·diár",ja:"勉強する",exEs:"Estudio español todos los días.",exJa:"毎日スペイン語を勉強します。",cat:"基本動詞"},
+  {es:"comer",pr:"ko·mér",ja:"食べる",exEs:"Como arroz con sushi.",exJa:"寿司とご飯を食べます。",cat:"基本動詞"},
+  {es:"beber",pr:"be·bér",ja:"飲む",exEs:"Bebo agua cada mañana.",exJa:"毎朝水を飲みます。",cat:"基本動詞"},
+  {es:"dormir",pr:"dor·mír",ja:"眠る",exEs:"Duermo ocho horas.",exJa:"8時間眠ります。",cat:"基本動詞"},
+  {es:"leer",pr:"le·ér",ja:"読む",exEs:"Leo libros antes de dormir.",exJa:"寝る前に本を読みます。",cat:"基本動詞"},
+  {es:"escribir",pr:"es·kri·bír",ja:"書く",exEs:"Escribo en mi diario.",exJa:"日記を書いています。",cat:"基本動詞"},
+  {es:"escuchar",pr:"es·ku·chár",ja:"聴く",exEs:"Escucha música relajante.",exJa:"リラックスできる音楽を聴きます。",cat:"基本動詞"},
+  {es:"mirar",pr:"mi·rár",ja:"見る（じっと）",exEs:"Mira las estrellas.",exJa:"星を眺めます。",cat:"基本動詞"},
+  {es:"jugar",pr:"xu·ɣár",ja:"遊ぶ・スポーツをする",exEs:"Juega al fútbol los domingos.",exJa:"日曜日にサッカーをします。",cat:"基本動詞"},
+  {es:"abrir",pr:"a·brír",ja:"開ける",exEs:"Abre la puerta, por favor.",exJa:"ドアを開けてください。",cat:"基本動詞"},
+  {es:"cerrar",pr:"θe·rrár",ja:"閉める",exEs:"Cierra la ventana.",exJa:"窓を閉めてください。",cat:"基本動詞"},
+  {es:"pensar",pr:"pen·sár",ja:"考える",exEs:"Pienso en ti.",exJa:"あなたのことを考えています。",cat:"基本動詞"},
+  {es:"buscar",pr:"bus·kár",ja:"探す",exEs:"Busco trabajo nuevo.",exJa:"新しい仕事を探しています。",cat:"基本動詞"},
+  {es:"pedir",pr:"pe·dír",ja:"頼む・注文する",exEs:"Pido la ensalada.",exJa:"サラダを注文します。",cat:"基本動詞"},
+  {es:"esperar",pr:"es·pe·rár",ja:"待つ・望む",exEs:"Espero el autobús.",exJa:"バスを待っています。",cat:"基本動詞"},
+  {es:"necesitar",pr:"ne·θe·si·tár",ja:"必要とする",exEs:"Necesito ayuda.",exJa:"助けが必要です。",cat:"基本動詞"},
+  {es:"ayudar",pr:"a·yu·dár",ja:"助ける",exEs:"¿Puedo ayudarte?",exJa:"手伝いましょうか？",cat:"基本動詞"},
+  {es:"caminar",pr:"ka·mi·nár",ja:"歩く",exEs:"Camino al trabajo.",exJa:"仕事まで歩きます。",cat:"基本動詞"},
+  {es:"correr",pr:"ko·rrér",ja:"走る",exEs:"Corro por las mañanas.",exJa:"朝走ります。",cat:"基本動詞"},
+  {es:"nadar",pr:"na·dár",ja:"泳ぐ",exEs:"Nado en el mar en verano.",exJa:"夏に海で泳ぎます。",cat:"基本動詞"},
+  {es:"bailar",pr:"bai·lár",ja:"踊る",exEs:"Me encanta bailar flamenco.",exJa:"フラメンコを踊るのが大好きです。",cat:"基本動詞"},
+  {es:"cantar",pr:"kan·tár",ja:"歌う",exEs:"Canta muy bien.",exJa:"とても上手に歌います。",cat:"基本動詞"},
+  {es:"cocinar",pr:"ko·θi·nár",ja:"料理する",exEs:"Cocino para mi familia.",exJa:"家族のために料理します。",cat:"基本動詞"},
+  {es:"comprar",pr:"kom·prár",ja:"買う",exEs:"Compro verduras en el mercado.",exJa:"市場で野菜を買います。",cat:"基本動詞"},
+  {es:"vender",pr:"ben·dér",ja:"売る",exEs:"Vende ropa en su tienda.",exJa:"自分の店で服を売っています。",cat:"基本動詞"},
+  {es:"pagar",pr:"pa·ɣár",ja:"支払う",exEs:"¿Cómo prefieres pagar?",exJa:"お支払い方法はどうしますか？",cat:"基本動詞"},
+  {es:"preguntar",pr:"pre·ɣun·tár",ja:"質問する",exEs:"Pregunta si no entiendes.",exJa:"わからなかったら質問してください。",cat:"基本動詞"},
+  {es:"responder",pr:"res·pon·dér",ja:"答える",exEs:"Responde con honestidad.",exJa:"正直に答えてください。",cat:"基本動詞"},
+  {es:"entender",pr:"en·ten·dér",ja:"理解する",exEs:"¿Entiendes el problema?",exJa:"問題を理解していますか？",cat:"基本動詞"},
+  {es:"aprender",pr:"a·pren·dér",ja:"学ぶ",exEs:"Aprendo algo nuevo cada día.",exJa:"毎日新しいことを学びます。",cat:"基本動詞"},
+  {es:"enseñar",pr:"en·se·ɲár",ja:"教える",exEs:"Enseña matemáticas en el colegio.",exJa:"学校で数学を教えています。",cat:"基本動詞"},
+  {es:"recordar",pr:"re·kor·dár",ja:"覚えている・思い出す",exEs:"Recuerdo bien ese día.",exJa:"あの日をよく覚えています。",cat:"基本動詞"},
+  {es:"olvidar",pr:"ol·bi·dár",ja:"忘れる",exEs:"Olvidé mi paraguas.",exJa:"傘を忘れました。",cat:"基本動詞"},
+  {es:"comenzar",pr:"ko·men·θár",ja:"始める",exEs:"Comenzamos la reunión.",exJa:"会議を始めましょう。",cat:"基本動詞"},
+  {es:"terminar",pr:"ter·mi·nár",ja:"終わる・終える",exEs:"Terminé el trabajo.",exJa:"仕事が終わりました。",cat:"基本動詞"},
+  {es:"continuar",pr:"kon·ti·nwár",ja:"続ける",exEs:"Continúa con tu historia.",exJa:"話を続けてください。",cat:"基本動詞"},
+  {es:"parar",pr:"pa·rár",ja:"止まる・止める",exEs:"Para el coche aquí.",exJa:"ここで車を止めてください。",cat:"基本動詞"},
+  {es:"subir",pr:"su·bír",ja:"上がる・乗る",exEs:"Sube al segundo piso.",exJa:"2階に上がってください。",cat:"基本動詞"},
+  {es:"bajar",pr:"ba·xár",ja:"下りる",exEs:"Bajo en la próxima parada.",exJa:"次の停留所で降ります。",cat:"基本動詞"},
+  {es:"entrar",pr:"en·trár",ja:"入る",exEs:"Entra, la puerta está abierta.",exJa:"入ってください、ドアは開いています。",cat:"基本動詞"},
+  {es:"salir",pr:"sa·lír",ja:"出る",exEs:"Salgo a las ocho.",exJa:"8時に出発します。",cat:"基本動詞"},
+  {es:"traer",pr:"tra·ér",ja:"持ってくる",exEs:"Trae tu pasaporte.",exJa:"パスポートを持ってきてください。",cat:"基本動詞"},
+  {es:"enviar",pr:"em·biár",ja:"送る",exEs:"Envía el correo hoy.",exJa:"今日メールを送ってください。",cat:"基本動詞"},
+  {es:"recibir",pr:"re·θi·bír",ja:"受け取る",exEs:"Recibí tu mensaje.",exJa:"メッセージを受け取りました。",cat:"基本動詞"},
+  {es:"perder",pr:"per·dér",ja:"失う・負ける・迷う",exEs:"Perdí mi cartera.",exJa:"財布を失くしました。",cat:"基本動詞"},
+  {es:"ganar",pr:"ga·nár",ja:"得る・勝つ",exEs:"Ganamos el partido.",exJa:"試合に勝ちました。",cat:"基本動詞"},
+  {es:"usar",pr:"u·sár",ja:"使う",exEs:"Uso el ordenador todo el día.",exJa:"一日中パソコンを使います。",cat:"基本動詞"},
+  {es:"cambiar",pr:"kam·biár",ja:"変える",exEs:"Cambia de tema, por favor.",exJa:"話題を変えてください。",cat:"基本動詞"},
+  {es:"amar",pr:"a·már",ja:"愛する",exEs:"Amo a mi familia.",exJa:"家族を愛しています。",cat:"基本動詞"},
+  {es:"gustar",pr:"ɣus·tár",ja:"好きだ",exEs:"Me gusta el chocolate.",exJa:"チョコレートが好きです。",cat:"基本動詞"},
+  {es:"preferir",pr:"pre·fe·rír",ja:"好む・〜の方が好き",exEs:"Prefiero el té al café.",exJa:"コーヒーよりお茶の方が好きです。",cat:"基本動詞"},
+  {es:"elegir",pr:"e·le·xír",ja:"選ぶ",exEs:"Elige el color que quieras.",exJa:"好きな色を選んでください。",cat:"基本動詞"},
+  {es:"decidir",pr:"de·θi·dír",ja:"決める",exEs:"Decidí estudiar más.",exJa:"もっと勉強することに決めました。",cat:"基本動詞"},
+  {es:"probar",pr:"pro·bár",ja:"試す・味見する",exEs:"Prueba este plato.",exJa:"この料理を試してみてください。",cat:"基本動詞"},
+  {es:"intentar",pr:"in·ten·tár",ja:"試みる・努力する",exEs:"Inténtalo de nuevo.",exJa:"もう一度試してみてください。",cat:"基本動詞"},
+  {es:"conseguir",pr:"kon·se·ɣír",ja:"手に入れる・成し遂げる",exEs:"Conseguí el trabajo.",exJa:"仕事を手に入れました。",cat:"基本動詞"},
+  {es:"lograr",pr:"lo·ɣrár",ja:"達成する",exEs:"Logré mi objetivo.",exJa:"目標を達成しました。",cat:"基本動詞"},
+  {es:"permitir",pr:"per·mi·tír",ja:"許可する",exEs:"No se permite fumar aquí.",exJa:"ここは禁煙です。",cat:"基本動詞"},
+  {es:"lavar",pr:"la·bár",ja:"洗う",exEs:"Lava las manos antes de comer.",exJa:"食事の前に手を洗ってください。",cat:"基本動詞"},
+  {es:"limpiar",pr:"lim·piár",ja:"掃除する",exEs:"Limpio la casa los sábados.",exJa:"土曜日に家を掃除します。",cat:"基本動詞"},
+  {es:"preparar",pr:"pre·pa·rár",ja:"準備する",exEs:"Prepara el desayuno.",exJa:"朝食を準備します。",cat:"基本動詞"},
+  {es:"invitar",pr:"im·bi·tár",ja:"招待する",exEs:"Te invito a cenar.",exJa:"夕食に招待します。",cat:"基本動詞"},
+  {es:"visitar",pr:"bi·si·tár",ja:"訪問する",exEs:"Visito a mis padres.",exJa:"両親を訪ねます。",cat:"基本動詞"},
+  {es:"saludar",pr:"sa·lu·dár",ja:"挨拶する",exEs:"Saluda a tus vecinos.",exJa:"近所の人に挨拶しましょう。",cat:"基本動詞"},
+  {es:"presentar",pr:"pre·sen·tár",ja:"紹介する・提示する",exEs:"Te presento a mi amigo.",exJa:"友人を紹介します。",cat:"基本動詞"},
+  {es:"explicar",pr:"eks·pli·kár",ja:"説明する",exEs:"Explica el problema.",exJa:"問題を説明してください。",cat:"基本動詞"},
+  {es:"contar",pr:"kon·tár",ja:"数える・話す",exEs:"Cuéntame tu historia.",exJa:"あなたの話を聞かせてください。",cat:"基本動詞"},
+  {es:"prometer",pr:"pro·me·tér",ja:"約束する",exEs:"Prometo que vuelvo pronto.",exJa:"すぐに戻ると約束します。",cat:"基本動詞"},
+  {es:"imaginar",pr:"i·ma·xi·nár",ja:"想像する",exEs:"Imagina un mundo mejor.",exJa:"より良い世界を想像してください。",cat:"基本動詞"},
+  {es:"soñar",pr:"so·ɲár",ja:"夢を見る",exEs:"Sueño con viajar al mundo.",exJa:"世界を旅する夢を見ます。",cat:"基本動詞"},
+  {es:"desear",pr:"de·seár",ja:"望む・欲しい",exEs:"Deseo mucho éxito.",exJa:"大きな成功を願っています。",cat:"基本動詞"},
+  {es:"preocuparse",pr:"pre·o·ku·pár·se",ja:"心配する",exEs:"No te preocupes.",exJa:"心配しないでください。",cat:"基本動詞"},
+  {es:"calmarse",pr:"kal·már·se",ja:"落ち着く",exEs:"Cálmate, todo está bien.",exJa:"落ち着いて、大丈夫ですよ。",cat:"基本動詞"},
+  {es:"reírse",pr:"re·ír·se",ja:"笑う",exEs:"Se ríe mucho.",exJa:"よく笑います。",cat:"基本動詞"},
+  {es:"llorar",pr:"ʎo·rár",ja:"泣く",exEs:"Llora de alegría.",exJa:"嬉しくて泣きます。",cat:"基本動詞"},
+  {es:"gritar",pr:"ɣri·tár",ja:"叫ぶ",exEs:"No grites, por favor.",exJa:"叫ばないでください。",cat:"基本動詞"},
+  {es:"respirar",pr:"res·pi·rár",ja:"呼吸する",exEs:"Respira profundo.",exJa:"深呼吸してください。",cat:"基本動詞"},
+  {es:"descansar",pr:"des·kan·sár",ja:"休む",exEs:"Descansa un poco.",exJa:"少し休んでください。",cat:"基本動詞"},
+  {es:"levantarse",pr:"le·ban·tár·se",ja:"起き上がる・起床する",exEs:"Me levanto a las siete.",exJa:"7時に起きます。",cat:"基本動詞"},
+  {es:"sentarse",pr:"sen·tár·se",ja:"座る",exEs:"Siéntate, por favor.",exJa:"座ってください。",cat:"基本動詞"},
+  {es:"acostarse",pr:"a·kos·tár·se",ja:"横になる・寝る",exEs:"Me acuesto a las once.",exJa:"11時に寝ます。",cat:"基本動詞"},
+  {es:"vestirse",pr:"bes·tír·se",ja:"着替える",exEs:"Tarda mucho en vestirse.",exJa:"着替えるのに時間がかかります。",cat:"基本動詞"},
+  {es:"ducharse",pr:"du·chár·se",ja:"シャワーを浴びる",exEs:"Me ducho por las mañanas.",exJa:"朝シャワーを浴びます。",cat:"基本動詞"},
+  {es:"cuidar",pr:"kwi·dár",ja:"世話をする・気をつける",exEs:"Cuida tu salud.",exJa:"健康に気をつけてください。",cat:"基本動詞"},
+  {es:"mostrar",pr:"mos·trár",ja:"見せる",exEs:"Muéstrame el camino.",exJa:"道を見せてください。",cat:"基本動詞"},
+  {es:"compartir",pr:"kom·par·tír",ja:"分け合う・共有する",exEs:"Compartimos la pizza.",exJa:"ピザを分け合います。",cat:"基本動詞"},
+  {es:"resolver",pr:"re·sol·bér",ja:"解決する",exEs:"Resolvemos el problema juntos.",exJa:"一緒に問題を解決します。",cat:"基本動詞"},
+  {es:"crear",pr:"kre·ár",ja:"作る・生み出す",exEs:"Crea algo original.",exJa:"オリジナルなものを作ってください。",cat:"基本動詞"},
+  {es:"construir",pr:"kons·trwír",ja:"建てる・構築する",exEs:"Construyen una casa nueva.",exJa:"新しい家を建てています。",cat:"基本動詞"},
+  {es:"reparar",pr:"re·pa·rár",ja:"修理する",exEs:"Repara la bicicleta.",exJa:"自転車を修理します。",cat:"基本動詞"},
+  {es:"cortar",pr:"kor·tár",ja:"切る",exEs:"Corta el papel con tijeras.",exJa:"はさみで紙を切ります。",cat:"基本動詞"},
+  {es:"guardar",pr:"ɣwar·dár",ja:"保存する・しまう",exEs:"Guarda el archivo.",exJa:"ファイルを保存してください。",cat:"基本動詞"},
+  {es:"conectar",pr:"ko·nek·tár",ja:"接続する・つなぐ",exEs:"Conecta el cable.",exJa:"ケーブルを接続してください。",cat:"基本動詞"},
+  {es:"funcionar",pr:"fun·θio·nár",ja:"機能する・動く",exEs:"El ordenador no funciona.",exJa:"パソコンが動きません。",cat:"基本動詞"},
+  {es:"organizar",pr:"or·ɣa·ni·θár",ja:"整理する・組織する",exEs:"Organiza tus ideas.",exJa:"アイデアを整理してください。",cat:"基本動詞"},
+  {es:"planificar",pr:"pla·ni·fi·kár",ja:"計画する",exEs:"Planificas bien el viaje.",exJa:"旅行をうまく計画します。",cat:"基本動詞"},
+  {es:"evaluar",pr:"e·ba·lwár",ja:"評価する",exEs:"Evalúa los resultados.",exJa:"結果を評価してください。",cat:"基本動詞"},
+  {es:"aceptar",pr:"a·θep·tár",ja:"受け入れる",exEs:"Acepto tu propuesta.",exJa:"あなたの提案を受け入れます。",cat:"基本動詞"},
+  {es:"rechazar",pr:"re·cha·θár",ja:"拒否する",exEs:"Rechazó la oferta.",exJa:"申し出を断りました。",cat:"基本動詞"},
+  {es:"cooperar",pr:"ko·o·pe·rár",ja:"協力する",exEs:"Debemos cooperar más.",exJa:"もっと協力すべきです。",cat:"基本動詞"},
+  {es:"participar",pr:"par·ti·θi·pár",ja:"参加する",exEs:"¿Participas en el proyecto?",exJa:"プロジェクトに参加しますか？",cat:"基本動詞"},
+  {es:"celebrar",pr:"θe·le·brár",ja:"祝う",exEs:"Celebramos el cumpleaños.",exJa:"誕生日を祝います。",cat:"基本動詞"},
+  {es:"disfrutar",pr:"dis·fru·tár",ja:"楽しむ",exEs:"Disfruta de las vacaciones.",exJa:"休暇を楽しんでください。",cat:"基本動詞"},
+  {es:"sorprender",pr:"sor·pren·dér",ja:"驚かせる",exEs:"Me sorprendió la noticia.",exJa:"そのニュースに驚きました。",cat:"基本動詞"},
+  {es:"convencer",pr:"kom·ben·θér",ja:"説得する",exEs:"Me convenció de venir.",exJa:"来るよう説得されました。",cat:"基本動詞"},
+  {es:"mejorar",pr:"me·xo·rár",ja:"改善する・良くなる",exEs:"Mejoró mucho su español.",exJa:"スペイン語がとても上達しました。",cat:"基本動詞"},
+  {es:"desarrollar",pr:"de·sa·rro·ʎár",ja:"開発する・発展する",exEs:"Desarrolla sus habilidades.",exJa:"スキルを伸ばしています。",cat:"基本動詞"},
+  {es:"practicar",pr:"prak·ti·kár",ja:"練習する",exEs:"Practica español cada día.",exJa:"毎日スペイン語を練習します。",cat:"基本動詞"},
+  {es:"repetir",pr:"re·pe·tír",ja:"繰り返す",exEs:"Repite la palabra.",exJa:"その単語を繰り返してください。",cat:"基本動詞"},
+  {es:"traducir",pr:"tra·du·θír",ja:"翻訳する",exEs:"Traduce este texto.",exJa:"このテキストを翻訳してください。",cat:"基本動詞"},
+  {es:"copiar",pr:"ko·piár",ja:"コピーする",exEs:"Copia el archivo.",exJa:"ファイルをコピーしてください。",cat:"基本動詞"},
+  {es:"descargar",pr:"des·kar·ɣár",ja:"ダウンロードする",exEs:"Descarga la aplicación.",exJa:"アプリをダウンロードしてください。",cat:"基本動詞"},
+  {es:"actualizar",pr:"ak·twa·li·θár",ja:"更新する",exEs:"Actualiza el sistema.",exJa:"システムを更新してください。",cat:"基本動詞"},
+  {es:"configurar",pr:"kon·fi·ɣu·rár",ja:"設定する",exEs:"Configura el dispositivo.",exJa:"デバイスを設定してください。",cat:"基本動詞"},
+  {es:"simplificar",pr:"sim·pli·fi·kár",ja:"簡略化する",exEs:"Simplifica la explicación.",exJa:"説明を簡単にしてください。",cat:"基本動詞"},
+  {es:"optimizar",pr:"op·ti·mi·θár",ja:"最適化する",exEs:"Optimiza el código.",exJa:"コードを最適化してください。",cat:"基本動詞"},
+  {es:"publicar",pr:"pu·bli·kár",ja:"出版する・公開する",exEs:"Publicó un libro nuevo.",exJa:"新しい本を出版しました。",cat:"基本動詞"},
+  {es:"borrar",pr:"bo·rrár",ja:"消す",exEs:"Borra el error.",exJa:"エラーを消してください。",cat:"基本動詞"},
+  {es:"instalar",pr:"ins·ta·lár",ja:"インストールする",exEs:"Instala el programa.",exJa:"プログラムをインストールしてください。",cat:"基本動詞"},
+  {es:"nacer",pr:"na·θér",ja:"生まれる",exEs:"Nació en Madrid.",exJa:"マドリードで生まれました。",cat:"基本動詞"},
+  {es:"crecer",pr:"kre·θér",ja:"成長する",exEs:"Crece mucho este año.",exJa:"今年はとても成長します。",cat:"基本動詞"},
+  {es:"morir",pr:"mo·rír",ja:"死ぬ",exEs:"La planta murió sin agua.",exJa:"水なしで植物が枯れました。",cat:"基本動詞"},
+  {es:"proteger",pr:"pro·te·xér",ja:"守る・保護する",exEs:"Protege a tu familia.",exJa:"家族を守ってください。",cat:"基本動詞"},
+  {es:"apoyar",pr:"a·po·yár",ja:"支援する・支持する",exEs:"Te apoyo en tu decisión.",exJa:"あなたの決断を支持します。",cat:"基本動詞"},
+  {es:"confiar",pr:"kon·fiár",ja:"信頼する",exEs:"Confío en ti.",exJa:"あなたを信頼しています。",cat:"基本動詞"},
+  {es:"agradecer",pr:"a·ɣra·de·θér",ja:"感謝する",exEs:"Agradezco tu ayuda.",exJa:"助けてくれてありがとうございます。",cat:"基本動詞"},
+  {es:"disculparse",pr:"dis·kul·pár·se",ja:"謝る",exEs:"Se disculpó por el error.",exJa:"ミスを謝りました。",cat:"基本動詞"},
+  {es:"negociar",pr:"ne·ɣo·θiár",ja:"交渉する",exEs:"Negocian el precio.",exJa:"値段を交渉します。",cat:"基本動詞"},
+  {es:"confirmar",pr:"kon·fir·már",ja:"確認する",exEs:"Confirma la reserva.",exJa:"予約を確認してください。",cat:"基本動詞"},
+  {es:"cancelar",pr:"kan·θe·lár",ja:"キャンセルする",exEs:"Canceló el vuelo.",exJa:"フライトをキャンセルしました。",cat:"基本動詞"},
+  {es:"ahorrar",pr:"a·o·rrár",ja:"貯金する・節約する",exEs:"Ahorro para el viaje.",exJa:"旅行のために貯金しています。",cat:"基本動詞"},
+  {es:"gastar",pr:"ɣas·tár",ja:"費やす・使う",exEs:"Gasté todo el dinero.",exJa:"お金を全部使いました。",cat:"基本動詞"},
+  {es:"medir",pr:"me·dír",ja:"測る",exEs:"Mide la habitación.",exJa:"部屋を測ってください。",cat:"基本動詞"},
+  {es:"calcular",pr:"kal·ku·lár",ja:"計算する",exEs:"Calcula el total.",exJa:"合計を計算してください。",cat:"基本動詞"},
+  {es:"comparar",pr:"kom·pa·rár",ja:"比べる",exEs:"Compara los precios.",exJa:"値段を比べてください。",cat:"基本動詞"},
+  {es:"separar",pr:"se·pa·rár",ja:"離す・分ける",exEs:"Separa la basura.",exJa:"ゴミを分別してください。",cat:"基本動詞"},
+  {es:"unir",pr:"u·nír",ja:"合わせる・結ぶ",exEs:"Une los cables.",exJa:"ケーブルを接続してください。",cat:"基本動��"},
+  {es:"mezclar",pr:"mes·klár",ja:"混ぜる",exEs:"Mezcla los ingredientes.",exJa:"材料を混ぜてください。",cat:"基本動詞"},
+  {es:"dibujar",pr:"di·bu·xár",ja:"描く",exEs:"Dibuja un mapa.",exJa:"地図を描いてください。",cat:"基本動詞"},
+  {es:"pintar",pr:"pin·tár",ja:"絵を描く・塗る",exEs:"Pinta la pared de blanco.",exJa:"壁を白く塗ってください。",cat:"基本動詞"},
+  {es:"tocar",pr:"to·kár",ja:"触る・演奏する",exEs:"Toca la guitarra muy bien.",exJa:"ギターをとても上手に弾きます。",cat:"基本動詞"},
+  {es:"oler",pr:"o·lér",ja:"嗅ぐ・匂いがする",exEs:"Huele a flores.",exJa:"花の匂いがします。",cat:"基本動詞"},
+  {es:"empujar",pr:"em·pu·xár",ja:"押す",exEs:"Empuja la puerta.",exJa:"ドアを押してください。",cat:"基本動詞"},
+  {es:"tirar",pr:"ti·rár",ja:"引く・投げる",exEs:"Tira de la cuerda.",exJa:"ロープを引いてください。",cat:"基本動詞"},
+  {es:"agarrar",pr:"a·ɣa·rrár",ja:"つかむ",exEs:"Agarra la pelota.",exJa:"ボールをつかんでください。",cat:"基本動詞"},
+  {es:"soltar",pr:"sol·tár",ja:"放す",exEs:"Suelta la cuerda.",exJa:"ロープを放してください。",cat:"基本動詞"},
+  {es:"alcanzar",pr:"al·kan·θár",ja:"届く・達する",exEs:"Alcanza el libro de arriba.",exJa:"上の本に手を届かせてください。",cat:"基本動詞"},
+  {es:"superar",pr:"su·pe·rár",ja:"超える・克服する",exEs:"Superó todas las dificultades.",exJa:"すべての困難を克服しました。",cat:"基本動詞"},
+  {es:"sufrir",pr:"su·frír",ja:"苦しむ",exEs:"Sufrió mucho.",exJa:"とても苦しみました。",cat:"基本動詞"},
+  {es:"sobrevivir",pr:"so·bre·bi·bír",ja:"生き延びる",exEs:"Sobrevivió al accidente.",exJa:"事故を生き延びました。",cat:"基本動詞"},
+  {es:"influir",pr:"in·flwír",ja:"影響を与える",exEs:"Influye en su trabajo.",exJa:"仕事に影響を与えています。",cat:"基本動詞"},
+  {es:"depender",pr:"de·pen·dér",ja:"依存する",exEs:"Depende de ti.",exJa:"あなた次第です。",cat:"基本動詞"},
+  {es:"existir",pr:"ek·sis·tír",ja:"存在する",exEs:"¿Existe una solución?",exJa:"解決策はありますか？",cat:"基本動詞"},
+  {es:"aparecer",pr:"a·pa·re·θér",ja:"現れる",exEs:"Apareció de repente.",exJa:"突然現れました。",cat:"基本動詞"},
+  {es:"desaparecer",pr:"des·a·pa·re·θér",ja:"消える",exEs:"El dolor desapareció.",exJa:"痛みが消えました。",cat:"基本動詞"},
+  {es:"regresar",pr:"re·ɣre·sár",ja:"戻る（中南米）",exEs:"Regresé a casa.",exJa:"家に戻りました。",cat:"基本動詞"},
+  {es:"doblar",pr:"do·blár",ja:"曲がる・折る",exEs:"Dobla a la derecha.",exJa:"右に曲がってください。",cat:"基本動詞"},
+  {es:"girar",pr:"xi·rár",ja:"回転する",exEs:"Gira a la izquierda.",exJa:"左に曲がってください。",cat:"基本動詞"},
+  {es:"levantar",pr:"le·ban·tár",ja:"持ち上げる",exEs:"Levanta la mano si sabes.",exJa:"わかったら手を挙げてください。",cat:"基本動詞"},
+  {es:"motivar",pr:"mo·ti·bár",ja:"やる気を出させる",exEs:"El profesor nos motiva.",exJa:"先生がやる気を出させてくれます。",cat:"基本動詞"},
+  {es:"inspirar",pr:"ins·pi·rár",ja:"インスピレーションを与える",exEs:"Su trabajo me inspira.",exJa:"彼の仕事に刺激を受けます。",cat:"基本動詞"},
+  {es:"comprometerse",pr:"kom·pro·me·tér·se",ja:"約束する・関与する",exEs:"Se comprometió a terminarlo.",exJa:"それを終わらせると約束しました。",cat:"基本動詞"},
+  {es:"contribuir",pr:"kon·tri·bwír",ja:"貢献する",exEs:"Contribuye al equipo.",exJa:"チームに貢献します。",cat:"基本動詞"},
+  {es:"competir",pr:"kom·pe·tír",ja:"競争する",exEs:"Compiten por el primer lugar.",exJa:"首位を争っています。",cat:"基本動詞"},
+  {es:"colaborar",pr:"ko·la·bo·rár",ja:"協力する・コラボする",exEs:"Colaboramos en el proyecto.",exJa:"プロジェクトで協力します。",cat:"基本動詞"},
+  {es:"negarse",pr:"ne·ɣár·se",ja:"断る",exEs:"Se negó a hacerlo.",exJa:"それをすることを断りました。",cat:"基本動詞"},
+  {es:"insistir",pr:"in·sis·tír",ja:"主張する・強調する",exEs:"Insiste en tener razón.",exJa:"自分が正しいと主張します。",cat:"基本動詞"},
+  {es:"ceder",pr:"θe·dér",ja:"譲る・折れる",exEs:"Cedió su asiento.",exJa:"席を譲りました。",cat:"基本動詞"},
+  {es:"renunciar",pr:"re·nun·θiár",ja:"諦める・辞退する",exEs:"Renunció a su trabajo.",exJa:"仕事を辞めました。",cat:"基本動詞"},
+  {es:"criticar",pr:"kri·ti·kár",ja:"批判する",exEs:"No critica, ayuda.",exJa:"批判せず、助けます。",cat:"基本動詞"},
+  {es:"elogiar",pr:"e·lo·xiár",ja:"褒める",exEs:"El jefe elogió su trabajo.",exJa:"上司が仕事を褒めました。",cat:"基本動詞"},
+  {es:"opinar",pr:"o·pi·nár",ja:"意見を言う",exEs:"Opina libremente.",exJa:"自由に意見を言ってください。",cat:"基本動詞"},
+  {es:"discutir",pr:"dis·ku·tír",ja:"議論する・口論する",exEs:"Discutieron durante horas.",exJa:"何時間も議論しました。",cat:"基本動詞"},
+  {es:"aclarar",pr:"a·kla·rár",ja:"明確にする・clarificar",exEs:"Aclara tus ideas.",exJa:"アイデアを明確にしてください。",cat:"基本動詞"},
+  {es:"posponer",pr:"pos·po·nér",ja:"延期する",exEs:"Posponemos la reunión.",exJa:"会議を延期します。",cat:"基本動詞"},
+  {es:"acelerar",pr:"a·θe·le·rár",ja:"加速する・スピードを上げる",exEs:"Acelera un poco.",exJa:"少しスピードを上げてください。",cat:"基本動詞"},
+  {es:"frenar",pr:"fre·nár",ja:"ブレーキをかける・止まる",exEs:"Frena aquí.",exJa:"ここでブレーキをかけてください。",cat:"基本動詞"},
+  {es:"manejar",pr:"ma·ne·xár",ja:"運転する・扱う",exEs:"Maneja con cuidado.",exJa:"注意して運転してください。",cat:"基本動詞"},
+  {es:"dirigir",pr:"di·ri·xír",ja:"指揮する・経営する",exEs:"Dirige una empresa grande.",exJa:"大きな会社を経営しています。",cat:"基本動詞"},
+  {es:"ejecutar",pr:"e·xe·ku·tár",ja:"実行する",exEs:"Ejecuta el plan.",exJa:"計画を実行してください。",cat:"基本動詞"},
+  {es:"revisar",pr:"re·bi·sár",ja:"見直す・チェックする",exEs:"Revisa el documento.",exJa:"書類を確認してください。",cat:"基本動詞"},
+  {es:"aprobar",pr:"a·pro·bár",ja:"承認する・合格する",exEs:"Aprobó el examen.",exJa:"試験に合格しました。",cat:"基本動詞"},
+  {es:"automatizar",pr:"au·to·ma·ti·θár",ja:"自動化する",exEs:"Automatiza las tareas repetitivas.",exJa:"繰り返しのタスクを自動化します。",cat:"基本動詞"},
+  {es:"implementar",pr:"im·ple·men·tár",ja:"実装する・実施する",exEs:"Implementa la solución.",exJa:"解決策を実施してください。",cat:"基本動詞"},
+  {es:"personalizar",pr:"per·so·na·li·θár",ja:"カスタマイズする",exEs:"Personaliza tu perfil.",exJa:"プロフィールをカスタマイズしてください。",cat:"基本動詞"},
+  {es:"destruir",pr:"des·trwír",ja:"壊す・破壊する",exEs:"La tormenta destruyó todo.",exJa:"嵐がすべてを壊しました。",cat:"基本動詞"},
+  {es:"romper",pr:"rom·pér",ja:"壊す・破る",exEs:"Se rompió el vaso.",exJa:"グラスが割れました。",cat:"基本動詞"},
+  {es:"fotografiar",pr:"fo·to·ɣra·fiár",ja:"写真を撮る",exEs:"Fotografía el paisaje.",exJa:"景色を写真に撮ってください。",cat:"基本動詞"},
+  {es:"desconectar",pr:"des·ko·nek·tár",ja:"切断する・切り離す",exEs:"Desconecta el ordenador.",exJa:"パソコンを切断してください。",cat:"基本動詞"},
+  {es:"controlar",pr:"kon·tro·lár",ja:"制御する・コントロールする",exEs:"Controla la situación.",exJa:"状況をコントロールしてください。",cat:"基本動詞"},
+  {es:"dividir",pr:"di·bi·dír",ja:"分ける・割る",exEs:"Divide el pastel.",exJa:"ケーキを分けてください。",cat:"基本動詞"},
+  {es:"reiniciar",pr:"re·i·ni·θiár",ja:"再起動する",exEs:"Reinicia el sistema.",exJa:"システムを再起動してください。",cat:"基本動詞"},
+  {es:"obtener",pr:"ob·te·nér",ja:"得る・取得する",exEs:"Obtuve buenos resultados.",exJa:"良い結果を得ました。",cat:"基本動詞"},
+  {es:"vencer",pr:"ben·θér",ja:"打ち負かす・克服する",exEs:"Venció al campeón.",exJa:"チャンピオンを打ち負かしました。",cat:"基本動詞"},
+  {es:"rendir",pr:"ren·dír",ja:"降参する・パフォーマンスを発揮する",exEs:"Se rindió ante la dificultad.",exJa:"困難の前に降参しました。",cat:"基本動詞"},
+  {es:"fallar",pr:"fa·ʎár",ja:"失敗する・故障する",exEs:"El motor falló.",exJa:"エンジンが故障しました。",cat:"基本動詞"}
+];
+
+// ===== STATE =====
+let mode = 'word'; // 'word' or 'sentence'
+let queue = [];
+let currentIndex = 0;
+let isFlipped = false;
+let skipCount = 0;
+let retryCount = 0;
+let progress = {};
+const today = new Date().toISOString().split('T')[0];
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function loadProgress() {
+  const raw = localStorage.getItem(LEVEL_KEY);
+  progress = raw ? JSON.parse(raw) : {};
+}
+
+function saveProgress() {
+  localStorage.setItem(LEVEL_KEY, JSON.stringify(progress));
+}
+
+function buildQueue() {
+  loadProgress();
+  const due = [];
+  const newWords = [];
+  vocab.forEach((w, i) => {
+    const p = progress[i];
+    if (!p) { newWords.push(i); }
+    else if (p.nextReview && p.nextReview <= today) { due.push(i); }
+  });
+  // Shuffle
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  queue = [...shuffle(due), ...shuffle(newWords)];
+}
+
+function showCard() {
+  if (queue.length === 0 || currentIndex >= queue.length) {
+    showDone(); return;
+  }
+  const idx = queue[currentIndex];
+  const w = vocab[idx];
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('rateBtns').style.display = 'none';
+  document.getElementById('cardNum').textContent = '#' + (idx + 1);
+  document.getElementById('cardNumB').textContent = '#' + (idx + 1);
+  document.getElementById('cardCat').textContent = w.cat;
+  document.getElementById('cardPron').textContent = '/' + w.pr + '/';
+  if (mode === 'word') {
+    document.getElementById('frontText').textContent = w.es;
+    document.getElementById('backEs').textContent = w.es;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-es">' + w.exEs + '</div><div class="ex-ja">' + w.exJa + '</div>';
+  } else {
+    document.getElementById('frontText').textContent = w.exEs;
+    document.getElementById('cardPron').textContent = '';
+    document.getElementById('backEs').textContent = w.exEs;
+    document.getElementById('backJa').textContent = w.ja;
+    document.getElementById('backEx').innerHTML = '<div class="ex-ja">' + w.exJa + '</div>';
+  }
+  // Bookmark
+  const p = progress[idx];
+  document.getElementById('bookmarkBtn').textContent = (p && p.bookmark) ? '★' : '☆';
+  updateStats();
+  speakWord();
+}
+
+function flipCard() {
+  if (!isFlipped) {
+    isFlipped = true;
+    document.getElementById('card').classList.add('flipped');
+    document.getElementById('rateBtns').style.display = 'flex';
+  }
+}
+
+function rateWord(difficulty) {
+  const idx = queue[currentIndex];
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].lastReview = today;
+  const intervals = { easy: 30, good: 7, hard: 1 };
+  progress[idx].nextReview = addDays(today, intervals[difficulty]);
+  progress[idx].difficulty = difficulty;
+  if (difficulty === 'hard') retryCount++;
+  saveProgress();
+  currentIndex++;
+  showCard();
+}
+
+function updateStats() {
+  document.getElementById('statSkip').textContent = skipCount;
+  document.getElementById('statRetry').textContent = retryCount;
+  document.getElementById('statRemain').textContent = Math.max(0, queue.length - currentIndex);
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('headerStat').textContent = learned + ' / 500 語習得';
+}
+
+function speakWord(e) {
+  if(e) e.stopPropagation();
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  const w = vocab[idx];
+  const text = mode === 'word' ? w.es : w.exEs;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES';
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
+
+function toggleBookmark() {
+  const idx = queue[currentIndex];
+  if (idx === undefined) return;
+  if (!progress[idx]) progress[idx] = {};
+  progress[idx].bookmark = !progress[idx].bookmark;
+  document.getElementById('bookmarkBtn').textContent = progress[idx].bookmark ? '★' : '☆';
+  saveProgress();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (m === 'word' && i === 0) || (m === 'sentence' && i === 1));
+  });
+  showCard();
+}
+
+function showDone() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const ds = document.getElementById('doneScreen');
+  ds.classList.add('show');
+  const learned = Object.values(progress).filter(p => p.lastReview).length;
+  document.getElementById('doneMsg').innerHTML =
+    '今日のセッション完了！<br>習得済み: <strong>' + learned + ' / 500 語</strong><br>明日も続けましょう！';
+}
+
+function restartSession() {
+  document.getElementById('cardArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('doneScreen').classList.remove('show');
+  skipCount = 0; retryCount = 0;
+  buildQueue();
+  currentIndex = 0;
+  showCard();
+}
+
+// Init
+buildQueue();
+showCard();
+  </script>
+</body>
+</html>
